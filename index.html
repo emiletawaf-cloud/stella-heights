@@ -205,6 +205,12 @@ main{padding:28px;max-width:1200px;margin:0 auto;}
   white-space: nowrap;
 }
 .saving-indicator.show { opacity: 1; }
+.inst-row { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:6px; }
+.inst-label { font-size:11px; color:var(--muted); font-weight:600; margin-right:2px; }
+.inst-chip { border:1px solid var(--border); background:var(--white); border-radius:14px; padding:3px 10px; font-size:11px; font-weight:600; color:var(--muted); cursor:pointer; font-family:'Inter',sans-serif; transition:all .15s; }
+.inst-chip:hover { border-color:var(--ocean); color:var(--ocean); }
+.inst-chip.paid { background:#E3F3EA; border-color:#9bd0b0; color:var(--green); }
+.inst-chip.overdue { background:#FDE8E5; border-color:#f0b4aa; color:var(--coral); }
 .empty{text-align:center;padding:56px 20px;color:var(--muted);}
 .empty .icon{font-size:40px;margin-bottom:12px;}
 .empty p{font-size:14px;}
@@ -220,6 +226,197 @@ main{padding:28px;max-width:1200px;margin:0 auto;}
   .detail-grid{grid-template-columns:1fr;}
   .cards-row{grid-template-columns:1fr 1fr;}
 }
+
+/* ══ FUN LAYER ═══════════════════════════════════════ */
+:root { --spring: cubic-bezier(.34,1.56,.64,1); }
+@keyframes popIn { from{opacity:0;transform:translateY(16px) scale(.96)} to{opacity:1;transform:none} }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+@keyframes modalPop { from{opacity:0;transform:scale(.86) translateY(24px)} to{opacity:1;transform:none} }
+@keyframes bob { 0%,100%{transform:translateY(0) rotate(-5deg)} 50%{transform:translateY(-4px) rotate(5deg)} }
+@keyframes sway { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+@keyframes chipPop { 0%{transform:scale(1)} 35%{transform:scale(1.35) rotate(-3deg)} 100%{transform:scale(1)} }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.55} }
+@keyframes floatUp {
+  0%   { opacity:0; transform:translate(0,0) rotate(0) scale(.6); }
+  12%  { opacity:1; }
+  100% { opacity:0; transform:translate(var(--dx),-105vh) rotate(var(--rot)) scale(1.25); }
+}
+@keyframes confettiFall {
+  0%   { transform:translate3d(0,-8vh,0) rotate(0); opacity:1; }
+  85%  { opacity:1; }
+  100% { transform:translate3d(var(--dx),105vh,0) rotate(var(--rot)); opacity:0; }
+}
+@keyframes cashPop {
+  0%   { opacity:0; transform:translate(-50%,-30%) scale(.4); }
+  18%  { opacity:1; transform:translate(-50%,-50%) scale(1.15); }
+  30%  { transform:translate(-50%,-50%) scale(1); }
+  80%  { opacity:1; transform:translate(-50%,-70%) scale(1); }
+  100% { opacity:0; transform:translate(-50%,-110%) scale(1); }
+}
+
+header { background: linear-gradient(120deg,#2A6B7C,#3E8FA3,#2A6B7C); background-size:220% 100%; animation: sway 14s ease-in-out infinite; }
+.header-left > span:first-child { display:inline-block; animation: bob 3.2s ease-in-out infinite; cursor:pointer; user-select:none; }
+.header-left > span:first-child:hover { animation-duration:.6s; }
+
+/* buttons: springy lift */
+.btn-primary,.btn-secondary,.sync-btn,nav button,.cal-nav button,.btn-icon,.payer-toggle button {
+  transition: transform .22s var(--spring), box-shadow .22s ease, background .2s ease, color .2s ease, border-color .2s ease;
+}
+.btn-primary:hover,.cal-nav button:hover,.sync-btn:hover { transform: translateY(-2px) scale(1.05); }
+.btn-primary:hover { box-shadow: 0 8px 18px rgba(42,107,124,.35); }
+.btn-secondary:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 6px 14px rgba(0,0,0,.10); }
+nav button:hover { transform: translateY(-2px) scale(1.06); }
+nav button.active { box-shadow: 0 4px 12px rgba(0,0,0,.18); }
+.btn-icon:hover { transform: rotate(-8deg) scale(1.15); }
+.btn-primary:active,.btn-secondary:active,.sync-btn:active,nav button:active,.cal-nav button:active,.btn-icon:active { transform: scale(.94); }
+.sync-btn.syncing { animation: pulse 1s ease-in-out infinite; }
+
+/* cards */
+.cards-row .card { animation: popIn .55s var(--spring) both; transition: transform .25s var(--spring), box-shadow .25s ease; }
+.cards-row .card:nth-child(1){animation-delay:.00s} .cards-row .card:nth-child(2){animation-delay:.06s}
+.cards-row .card:nth-child(3){animation-delay:.12s} .cards-row .card:nth-child(4){animation-delay:.18s}
+.cards-row .card:nth-child(5){animation-delay:.24s} .cards-row .card:nth-child(6){animation-delay:.30s}
+.card:hover { transform: translateY(-5px) rotate(-.6deg); box-shadow: 0 14px 28px rgba(42,107,124,.16); }
+.split-card,.profit-block,.booking-row,.expense-row { transition: transform .22s var(--spring), box-shadow .22s ease, border-color .15s ease; }
+.split-card:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 10px 22px rgba(0,0,0,.08); }
+.booking-row:hover,.expense-row:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(42,107,124,.12); }
+
+/* views + modals */
+.view.active { animation: popIn .38s ease both; }
+.modal-overlay.open { animation: fadeIn .2s ease both; }
+.modal-overlay.open .modal { animation: modalPop .38s var(--spring) both; }
+
+/* calendar */
+.cal-cell { transition: background .15s ease; }
+.cal-cell:not(.other-month):hover { background: #EEF6F9; }
+.booking-chip { transition: transform .18s var(--spring), opacity .15s ease, box-shadow .18s ease; }
+.booking-chip:hover { transform: scale(1.07) rotate(-1.5deg); box-shadow: 0 4px 10px rgba(0,0,0,.2); opacity:1; }
+.add-day-btn { transition: transform .25s var(--spring), border-color .15s, color .15s; }
+.add-day-btn:hover { transform: scale(1.35) rotate(90deg); }
+
+/* installment chips */
+.inst-chip { transition: transform .2s var(--spring), border-color .15s, color .15s, background .15s; }
+.inst-chip:hover { transform: translateY(-2px) scale(1.07); }
+.inst-chip:active { transform: scale(.92); }
+.inst-chip.pop { animation: chipPop .55s var(--spring); }
+
+/* toast */
+#toast { transform: translateX(-50%) translateY(30px) scale(.9); transition: opacity .25s ease, transform .35s var(--spring); }
+#toast.show { opacity:1; transform: translateX(-50%) translateY(0) scale(1); }
+
+/* empty states */
+.empty .icon { display:inline-block; animation: bob 2.6s ease-in-out infinite; }
+
+/* celebrations */
+.confetti-bit { position:fixed; top:0; z-index:9998; pointer-events:none; animation: confettiFall linear forwards; }
+.money-bit { position:fixed; z-index:9999; pointer-events:none; animation: floatUp ease-out forwards; filter: drop-shadow(0 3px 4px rgba(0,0,0,.2)); }
+.cash-pop { position:fixed; left:50%; top:45%; z-index:10000; pointer-events:none; background:linear-gradient(135deg,#2E7D55,#43a874); color:#fff; font-weight:700; font-size:26px; padding:12px 28px; border-radius:40px; box-shadow:0 12px 30px rgba(46,125,85,.4); animation: cashPop 1.8s ease forwards; font-family:'DM Serif Display',serif; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+}
+
+/* ══ BATCH 2: due flags, seasons, expenses ═══════════ */
+.cards-row .card:nth-child(7){animation-delay:.36s}
+.cards-row .card:nth-child(8){animation-delay:.42s}
+.season-bar { display:flex; align-items:center; gap:10px; margin-bottom:14px; font-size:13px; font-weight:600; color:var(--muted); }
+.season-bar select { padding:8px 16px; border:1.5px solid var(--border); border-radius:20px; font-family:'Inter',sans-serif; font-size:13px; font-weight:600; color:var(--ocean); background:var(--white); cursor:pointer; outline:none; transition:transform .2s var(--spring), border-color .15s; }
+.season-bar select:hover { transform:translateY(-2px); border-color:var(--ocean); }
+#due-strip { display:none; background:#FFF4E5; border:1.5px solid #F4C27A; border-radius:12px; padding:12px 16px; margin-bottom:18px; align-items:center; gap:8px; flex-wrap:wrap; }
+#due-strip.show { display:flex; animation: popIn .4s var(--spring) both; }
+.due-title { font-size:12px; font-weight:700; color:#9a6200; margin-right:4px; }
+.due-chip { border:1px solid #F0C27A; background:#fff; border-radius:16px; padding:4px 12px; font-size:12px; font-weight:600; color:#9a6200; cursor:pointer; font-family:'Inter',sans-serif; transition:transform .2s var(--spring); }
+.due-chip:hover { transform:translateY(-2px) scale(1.05); }
+.due-chip.overdue { background:#FDE8E5; border-color:#f0b4aa; color:var(--coral); }
+.due-badge { font-size:11px; font-weight:700; background:#FFF4E5; color:#9a6200; border:1px solid #F0C27A; border-radius:12px; padding:2px 9px; white-space:nowrap; }
+.due-badge.overdue { background:#FDE8E5; color:var(--coral); border-color:#f0b4aa; }
+.payer-sel { border-radius:6px; padding:4px 8px; font-weight:700; font-size:11px; }
+.payer-sel.et { background:#E8F4F8; color:var(--ocean); }
+.payer-sel.nat { background:#FDE8E8; color:var(--coral); }
+
+/* ══ BOOKING PANEL ═══════════════════════════════════ */
+.bk-modal { width:620px; max-width:96vw; padding:0; display:flex; flex-direction:column; max-height:94vh; overflow:hidden; }
+.bk-head { display:flex; align-items:center; justify-content:space-between; padding:20px 26px 6px; }
+.bk-head h2 { margin:0; font-size:24px; }
+.bk-x { border:none; background:var(--warm); width:34px; height:34px; border-radius:50%; font-size:14px; color:var(--muted); cursor:pointer; transition:transform .2s var(--spring), background .15s; }
+.bk-x:hover { transform:rotate(90deg) scale(1.1); background:var(--border); }
+.bk-body { overflow-y:auto; padding:6px 26px 8px; flex:1; }
+.bk-sec { margin:12px 0; padding:16px 18px; background:#FAF7F2; border:1px solid var(--border); border-radius:14px; }
+.bk-sec-title { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.9px; color:var(--ocean); margin-bottom:12px; }
+.bk-grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.bk-grid3 { display:grid; grid-template-columns:1.25fr .85fr 1.25fr; gap:12px; }
+.bk-field label, .bk-total > label { display:block; font-size:11px; font-weight:600; color:var(--muted); margin-bottom:5px; letter-spacing:.2px; }
+.bk-field label em { font-style:normal; font-weight:400; opacity:.75; }
+.bk-modal input[type=text], .bk-modal input[type=tel], .bk-modal input[type=number], .bk-modal input[type=date], .bk-modal textarea {
+  width:100%; padding:11px 14px; border:1.5px solid var(--border); border-radius:10px; font-family:'Inter',sans-serif; font-size:14px; background:#fff; outline:none; transition:border-color .15s, box-shadow .15s;
+}
+.bk-modal textarea { resize:vertical; }
+.bk-modal input:focus, .bk-modal textarea:focus { border-color:var(--ocean); box-shadow:0 0 0 3px rgba(42,107,124,.14); }
+.bk-modal .err { border-color:var(--coral) !important; box-shadow:0 0 0 3px rgba(212,97,74,.15) !important; }
+.money { display:flex; align-items:stretch; border:1.5px solid var(--border); border-radius:10px; background:#fff; overflow:hidden; transition:border-color .15s, box-shadow .15s; }
+.money:focus-within { border-color:var(--ocean); box-shadow:0 0 0 3px rgba(42,107,124,.14); }
+.money span { padding:0 11px; font-size:11px; font-weight:700; color:var(--muted); background:#F1ECE3; display:flex; align-items:center; }
+.bk-modal .money input { border:none !important; box-shadow:none !important; border-radius:0; }
+.money.big input { font-size:24px !important; font-weight:700; color:var(--ocean); padding:10px 14px !important; }
+.money.err { border-color:var(--coral) !important; box-shadow:0 0 0 3px rgba(212,97,74,.15) !important; }
+.stepper { display:flex; align-items:stretch; border:1.5px solid var(--border); border-radius:10px; background:#fff; overflow:hidden; }
+.stepper button { width:40px; border:none; background:#F1ECE3; font-size:18px; font-weight:700; color:var(--ocean); cursor:pointer; transition:background .15s, transform .15s var(--spring); }
+.stepper button:hover { background:#E6DFD2; }
+.stepper button:active { transform:scale(.85); }
+.bk-modal .stepper input { border:none !important; box-shadow:none !important; border-radius:0; text-align:center; font-weight:700; padding:11px 4px; -moz-appearance:textfield; }
+.stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+.seg { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+.seg button { flex:1; min-width:96px; padding:10px 12px; border:1.5px solid var(--border); background:#fff; border-radius:10px; font-family:'Inter',sans-serif; font-size:13px; font-weight:600; color:var(--muted); cursor:pointer; transition:transform .2s var(--spring), background .15s, color .15s, border-color .15s; }
+.seg button:hover { transform:translateY(-2px); border-color:var(--ocean); }
+.seg button.on { color:#fff; border-color:transparent; background:var(--ocean); box-shadow:0 4px 12px rgba(0,0,0,.15); }
+.seg button.on.pending { background:#7A7267; } .seg button.on.downpayment { background:#C87D2A; }
+.seg button.on.confirmed { background:#2E7D55; } .seg button.on.cancelled { background:#D4614A; }
+.chips { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; align-items:center; }
+.chip { padding:6px 13px; border-radius:16px; border:1px solid var(--border); background:#fff; font-family:'Inter',sans-serif; font-size:12px; font-weight:600; color:var(--ocean); cursor:pointer; transition:transform .2s var(--spring), background .15s, color .15s; }
+.chip:hover { transform:translateY(-2px) scale(1.05); }
+.chip.on { background:var(--ocean); color:#fff; border-color:var(--ocean); }
+.chips .lbl { font-size:11px; font-weight:600; color:var(--muted); margin-right:2px; }
+.link-btn { background:none; border:none; padding:8px 0 0; font-family:'Inter',sans-serif; font-size:12px; font-weight:600; color:var(--ocean); cursor:pointer; }
+.link-btn:hover { text-decoration:underline; }
+#nights-panel { margin-top:8px; background:#fff; border:1px solid var(--border); border-radius:10px; padding:6px 12px 10px; max-height:230px; overflow-y:auto; }
+.night-row { display:grid; grid-template-columns:1fr auto 130px; gap:10px; align-items:center; padding:6px 0; border-bottom:1px solid #F0EBE2; font-size:13px; }
+.night-row .nd { font-weight:600; } .night-row.we .nd { color:var(--ocean); }
+.night-row .tag { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); }
+.bk-modal .night-row input { padding:7px 10px; font-size:13px; }
+.bk-total { margin-top:14px; padding-top:14px; border-top:1px dashed var(--border); }
+.hint { font-size:12px; color:var(--muted); margin-top:8px; line-height:1.5; }
+.hint a { color:var(--ocean); font-weight:600; text-decoration:none; margin-left:6px; }
+.check { display:flex; gap:8px; align-items:center; font-size:13px; color:var(--ink); padding-bottom:11px; cursor:pointer; }
+.bk-modal .check input { width:auto; accent-color:var(--ocean); }
+.bk-warn { background:#FDE8E5; border:1px solid #f0b4aa; color:#b3392a; border-radius:10px; padding:9px 12px; font-size:12px; font-weight:600; margin-top:12px; }
+.bk-foot { border-top:1px solid var(--border); padding:14px 26px 18px; background:#FBF8F3; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.bk-summary { display:flex; gap:12px; flex-wrap:wrap; font-size:13px; font-weight:700; color:var(--ink); }
+.bk-error { width:100%; background:#FDE8E5; border:1px solid #f0b4aa; color:#b3392a; border-radius:10px; padding:9px 12px; font-size:13px; font-weight:600; animation:popIn .25s var(--spring) both; }
+.bk-actions { display:flex; gap:10px; }
+@media (max-width:560px) { .bk-grid2, .bk-grid3 { grid-template-columns:1fr; } .bk-body { padding:6px 14px; } .bk-head,.bk-foot { padding-left:16px; padding-right:16px; } }
+
+/* detail popup */
+.dt-modal { width:520px; }
+.dt-head { display:flex; align-items:center; gap:14px; margin-bottom:18px; }
+.dt-dot { width:18px; height:18px; border-radius:50%; flex-shrink:0; box-shadow:0 0 0 4px rgba(0,0,0,.05); }
+.dt-head h2 { margin:0 !important; font-size:22px !important; }
+.dt-sub { font-size:12px; color:var(--muted); margin-top:3px; }
+.dt-pill { font-size:12px; font-weight:700; padding:5px 12px; border-radius:14px; color:#fff; background:var(--ocean); white-space:nowrap; }
+.dt-money { background:#FAF7F2; border:1px solid var(--border); border-radius:14px; padding:16px 18px; margin-bottom:16px; }
+.dt-total { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px; }
+.dt-total span { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); }
+.dt-total strong { font-family:'DM Serif Display',serif; font-size:30px; color:var(--ocean); }
+.dt-bar { height:10px; background:#E8E1D4; border-radius:6px; overflow:hidden; }
+.dt-bar div { height:100%; width:0; background:linear-gradient(90deg,#2E7D55,#43a874); border-radius:6px; transition:width .7s var(--spring); }
+.dt-row { display:flex; justify-content:space-between; margin-top:10px; font-size:13px; color:var(--muted); }
+.dt-row b { color:var(--ink); }
+.dt-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+.dt-grid label { display:block; font-size:11px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; margin-bottom:3px; }
+.dt-grid b { font-size:14px; }
+.dt-chips { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; }
+.dt-chip { font-size:11px; font-weight:600; padding:4px 10px; border-radius:12px; background:#F1ECE3; color:var(--muted); }
+.dt-chip.we { background:#E3F0F4; color:var(--ocean); } .dt-chip.paid { background:#E3F3EA; color:var(--green); }
+.dt-notes { background:var(--sand); border-radius:10px; padding:12px 14px; font-size:13px; color:var(--muted); font-style:italic; }
 </style>
 </head>
 <body>
@@ -244,6 +441,8 @@ main{padding:28px;max-width:1200px;margin:0 auto;}
   </header>
 
   <main>
+    <div id="due-strip"></div>
+    <div class="season-bar"><label for="season-select">📆 Season</label><select id="season-select" onchange="setSeason(this.value)"></select></div>
     <!-- SUMMARY CARDS -->
     <div class="cards-row">
       <div class="card"><div class="label">Cash Received</div><div class="value" id="card-revenue" style="color:var(--ocean)">EGP 0</div><div class="sub" id="card-bookings-count">0 bookings</div></div>
@@ -252,6 +451,8 @@ main{padding:28px;max-width:1200px;margin:0 auto;}
       <div class="card"><div class="label">Net Profit</div><div class="value" id="card-profit" style="color:var(--green)">EGP 0</div><div class="sub">Cash basis</div></div>
       <div class="card"><div class="label">ET Takes Home</div><div class="value" id="card-et" style="color:var(--green)">EGP 0</div><div class="sub" id="card-et-sub">After settlements</div></div>
       <div class="card"><div class="label">Nathalie Takes Home</div><div class="value" id="card-nat" style="color:var(--green)">EGP 0</div><div class="sub" id="card-nat-sub">Nathalie net share</div></div>
+      <div class="card"><div class="label">You Owe Nathalie</div><div class="value" id="card-owe" style="color:var(--coral)">EGP 0</div><div class="sub" id="card-owe-sub">after your payments</div></div>
+      <div class="card"><div class="label">Occupancy</div><div class="value" id="card-occ" style="color:var(--ocean)">—</div><div class="sub" id="card-occ-sub">nights booked</div></div>
     </div>
 
     <!-- CALENDAR VIEW -->
@@ -331,49 +532,120 @@ main{padding:28px;max-width:1200px;margin:0 auto;}
 
 <!-- BOOKING MODAL -->
 <div class="modal-overlay" id="booking-modal">
-  <div class="modal">
-    <h2 id="booking-modal-title">New Booking</h2>
-    <div class="form-group"><label>Renter Name</label><input type="text" id="b-name" placeholder="Full name"/></div>
-    <div class="form-group"><label>Phone</label><input type="text" id="b-phone" placeholder="+20 1xx xxx xxxx"/></div>
-    <div class="form-group">
-      <label>Stay Type</label>
-      <div class="payer-toggle">
-        <button type="button" id="mode-dates" onclick="setStayMode('dates')" class="active-et">Specific dates</button>
-        <button type="button" id="mode-month" onclick="setStayMode('month')">Full month</button>
-      </div>
+  <div class="modal bk-modal">
+    <div class="bk-head">
+      <h2 id="booking-modal-title">New Booking</h2>
+      <button type="button" class="bk-x" onclick="closeModals()" title="Close">✕</button>
     </div>
-    <div class="form-row" id="dates-fields">
-      <div class="form-group"><label>Check-in</label><input type="date" id="b-checkin"/></div>
-      <div class="form-group"><label>Check-out</label><input type="date" id="b-checkout"/></div>
-    </div>
-    <div id="month-fields" style="display:none">
-      <div class="form-row">
-        <div class="form-group"><label>Starting Month</label><input type="month" id="b-month" onchange="applyMonthMode()"/></div>
-        <div class="form-group"><label>Number of Months</label>
-          <select id="b-months" onchange="applyMonthMode()">
-            <option value="1">1 month</option><option value="2">2 months</option><option value="3">3 months</option>
-            <option value="4">4 months</option><option value="5">5 months</option><option value="6">6 months</option>
-          </select>
+
+    <div class="bk-body">
+
+      <section class="bk-sec">
+        <div class="bk-sec-title">👤 Guest</div>
+        <div class="bk-grid2">
+          <div class="bk-field"><label>Name</label><input type="text" id="b-name" placeholder="Who's coming?" autocomplete="off"/></div>
+          <div class="bk-field"><label>Phone</label><input type="tel" id="b-phone" placeholder="01xx xxx xxxx"/></div>
         </div>
-      </div>
-      <div id="month-summary" style="font-size:12px;color:var(--muted);margin:-6px 0 14px"></div>
+      </section>
+
+      <section class="bk-sec">
+        <div class="bk-sec-title">📅 Stay</div>
+        <div class="seg">
+          <button type="button" id="mode-dates" class="on" onclick="setStayMode('dates')">🌙 By the night</button>
+          <button type="button" id="mode-month" onclick="setStayMode('month')">🗓️ Monthly</button>
+        </div>
+
+        <div id="dates-fields">
+          <div class="bk-grid3">
+            <div class="bk-field"><label>Check-in</label><input type="date" id="b-checkin" onchange="onCheckinChange()"/></div>
+            <div class="bk-field"><label>Nights</label>
+              <div class="stepper">
+                <button type="button" onclick="stepNights(-1)">−</button>
+                <input type="number" id="b-nights" min="1" placeholder="—" oninput="onNightsInput()"/>
+                <button type="button" onclick="stepNights(1)">+</button>
+              </div>
+            </div>
+            <div class="bk-field"><label>Check-out</label><input type="date" id="b-checkout" onchange="onCheckoutChange()"/></div>
+          </div>
+          <div class="chips" id="nights-quick">
+            <button type="button" class="chip" data-n="2" onclick="setNights(2)">2 nights</button>
+            <button type="button" class="chip" data-n="3" onclick="setNights(3)">3</button>
+            <button type="button" class="chip" data-n="4" onclick="setNights(4)">4</button>
+            <button type="button" class="chip" data-n="5" onclick="setNights(5)">5</button>
+            <button type="button" class="chip" data-n="7" onclick="setNights(7)">1 week</button>
+            <button type="button" class="chip" data-n="14" onclick="setNights(14)">2 weeks</button>
+          </div>
+        </div>
+
+        <div id="month-fields" style="display:none">
+          <div class="bk-grid2">
+            <div class="bk-field"><label>Start date</label><input type="date" id="b-month" onchange="applyMonthMode()"/></div>
+            <div class="bk-field"><label>Months</label>
+              <div class="stepper">
+                <button type="button" onclick="stepMonths(-1)">−</button>
+                <input type="number" id="b-months" min="1" max="12" value="1" oninput="applyMonthMode()"/>
+                <button type="button" onclick="stepMonths(1)">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="hint" id="month-summary"></div>
+        </div>
+
+        <div id="overlap-warning" class="bk-warn" style="display:none"></div>
+      </section>
+
+      <section class="bk-sec">
+        <div class="bk-sec-title">💰 Price</div>
+
+        <div id="price-nightly">
+          <div class="bk-grid2">
+            <div class="bk-field"><label>Rate per night</label><div class="money"><span>EGP</span><input type="number" id="b-rate-night" min="0" placeholder="0" oninput="onRateInput()"/></div></div>
+            <div class="bk-field"><label>Weekend rate <em>(optional)</em></label><div class="money"><span>EGP</span><input type="number" id="b-rate-weekend" min="0" placeholder="same as above" oninput="onRateInput()"/></div></div>
+          </div>
+          <div class="chips" id="wk-days" style="display:none"></div>
+          <button type="button" class="link-btn" id="nights-toggle" onclick="toggleNightsPanel()">▸ Adjust each night</button>
+          <div id="nights-panel" style="display:none"></div>
+        </div>
+
+        <div id="price-monthly" style="display:none">
+          <div class="bk-grid2">
+            <div class="bk-field"><label>Monthly rate</label><div class="money"><span>EGP</span><input type="number" id="b-rate" min="0" placeholder="0" oninput="applyMonthMode()"/></div></div>
+            <div class="bk-field" style="display:flex;align-items:flex-end">
+              <label class="check"><input type="checkbox" id="b-monthly-pay" checked onchange="onMonthlyPayChange()"/> Customer pays monthly</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="bk-total">
+          <label>Total for the stay</label>
+          <div class="money big"><span>EGP</span><input type="number" id="b-price" min="0" placeholder="0" oninput="onTotalInput()" onblur="onTotalBlur()"/></div>
+          <div class="hint" id="total-note"></div>
+        </div>
+      </section>
+
+      <section class="bk-sec">
+        <div class="bk-sec-title">💵 Payment</div>
+        <div class="seg" id="status-seg"></div>
+        <input type="hidden" id="b-status" value="pending"/>
+        <div id="b-downpayment-group" style="display:none">
+          <div class="bk-field"><label>Downpayment received</label><div class="money"><span>EGP</span><input type="number" id="b-downpayment" min="0" placeholder="0" oninput="updateBookingSummary()"/></div></div>
+          <div class="chips" id="dp-quick"></div>
+        </div>
+      </section>
+
+      <section class="bk-sec">
+        <div class="bk-field"><label>📝 Notes</label><textarea id="b-notes" rows="2" placeholder="Anything worth remembering…"></textarea></div>
+      </section>
+
     </div>
-    <div class="form-row">
-      <div class="form-group"><label>Total Price (EGP)</label><input type="number" id="b-price" placeholder="0" min="0"/></div>
-      <div class="form-group"><label>Status</label>
-        <select id="b-status" onchange="toggleDownpaymentField()">
-          <option value="pending">Pending</option>
-          <option value="downpayment">Downpayment Paid</option>
-          <option value="confirmed">Confirmed / Full Payment</option>
-          <option value="cancelled">Cancelled</option>
-        </select>
+
+    <div class="bk-foot">
+      <div id="bk-error" class="bk-error" style="display:none"></div>
+      <div class="bk-summary" id="bk-summary"></div>
+      <div class="bk-actions">
+        <button type="button" class="btn-secondary" onclick="closeModals()">Cancel</button>
+        <button type="button" class="btn-primary" id="bk-save" onclick="saveBooking()">Save booking</button>
       </div>
-    </div>
-    <div class="form-group" id="b-downpayment-group"><label>Downpayment Amount (EGP)</label><input type="number" id="b-downpayment" placeholder="0" min="0"/></div>
-    <div class="form-group"><label>Notes</label><textarea id="b-notes" rows="3" placeholder="Any notes..."></textarea></div>
-    <div class="modal-actions">
-      <button class="btn-secondary" onclick="closeModals()">Cancel</button>
-      <button class="btn-primary" onclick="saveBooking()">Save Booking</button>
     </div>
   </div>
 </div>
@@ -414,22 +686,35 @@ main{padding:28px;max-width:1200px;margin:0 auto;}
 
 <!-- DETAIL MODAL -->
 <div class="modal-overlay" id="detail-modal">
-  <div class="modal">
-    <div class="detail-header">
-      <div class="detail-color" id="d-color"></div>
-      <h2 id="d-name" style="margin:0;font-size:20px"></h2>
+  <div class="modal dt-modal">
+    <div class="dt-head">
+      <div class="dt-dot" id="d-color"></div>
+      <div style="flex:1;min-width:0">
+        <h2 id="d-name"></h2>
+        <div class="dt-sub" id="d-sub"></div>
+      </div>
+      <span class="dt-pill" id="d-pill"></span>
     </div>
-    <div class="detail-grid">
-      <div class="detail-field"><div class="dl">Check-in</div><div class="dv" id="d-checkin"></div></div>
-      <div class="detail-field"><div class="dl">Check-out</div><div class="dv" id="d-checkout"></div></div>
-      <div class="detail-field"><div class="dl">Phone</div><div class="dv" id="d-phone"></div></div>
-      <div class="detail-field"><div class="dl">Total Price</div><div class="dv" id="d-price"></div></div>
-      <div class="detail-field"><div class="dl">Downpayment</div><div class="dv" id="d-downpayment"></div></div>
-      <div class="detail-field"><div class="dl">Cash Received</div><div class="dv" id="d-received"></div></div>
-      <div class="detail-field"><div class="dl">Status</div><div class="dv" id="d-status"></div></div>
-      <div class="detail-field"><div class="dl">Nights</div><div class="dv" id="d-nights"></div></div>
+
+    <div class="dt-money">
+      <div class="dt-total"><span>Total</span><strong id="d-price"></strong></div>
+      <div class="dt-bar"><div id="d-bar"></div></div>
+      <div class="dt-row">
+        <span>✅ Received <b id="d-received"></b></span>
+        <span>⏳ Balance <b id="d-balance"></b></span>
+      </div>
     </div>
-    <div class="detail-notes" id="d-notes"></div>
+
+    <div class="dt-grid">
+      <div><label>Check-in</label><b id="d-checkin"></b></div>
+      <div><label>Check-out</label><b id="d-checkout"></b></div>
+      <div><label>Phone</label><b id="d-phone"></b></div>
+      <div><label id="d-extra-label">Per night</label><b id="d-extra"></b></div>
+    </div>
+
+    <div id="d-breakdown"></div>
+    <div class="dt-notes" id="d-notes"></div>
+
     <div class="modal-actions" style="margin-top:20px">
       <button class="btn-secondary" onclick="closeModals()">Close</button>
       <button class="btn-primary" id="d-edit-btn">✏️ Edit</button>
@@ -480,7 +765,11 @@ function initApp() {
   renderAll(); // show cached data immediately
   syncFromSheet(); // then pull latest from sheet
 }
-window.addEventListener('DOMContentLoaded', initApp);
+window.addEventListener('DOMContentLoaded', () => {
+  initApp();
+  const logo = document.querySelector('.header-left > span:first-child');
+  if (logo) logo.addEventListener('click', () => celebrateConfetti(50));
+});
 
 // ══ SHEETS SYNC ═══════════════════════════════════════
 async function sheetRequest(payload) {
@@ -501,6 +790,8 @@ async function syncFromSheet() {
       ...b,
       checkin: toISODate(b.checkin) || b.checkin,
       checkout: toISODate(b.checkout) || b.checkout,
+      installments: parseInst(b.installments),
+      pricing: parseObj(b.pricing),
     }));
     data.expenses = result.expenses || [];
     data.settlements = result.settlements || [];
@@ -517,7 +808,8 @@ async function syncFromSheet() {
 async function syncNow() { await syncFromSheet(); }
 
 async function pushToSheet() {
-  const r1 = await sheetRequest({ action: 'write', sheet: 'Bookings', data: data.bookings, headers: ['id','name','phone','checkin','checkout','price','downpayment','keepDownpayment','status','notes'] });
+  const bookingsOut = data.bookings.map(b => ({ ...b, installments: hasInst(b) ? JSON.stringify(b.installments) : '', pricing: b.pricing ? JSON.stringify(b.pricing) : '' }));
+  const r1 = await sheetRequest({ action: 'write', sheet: 'Bookings', data: bookingsOut, headers: ['id','name','phone','checkin','checkout','price','downpayment','keepDownpayment','status','notes','monthlyRate','months','installments','pricing'] });
   if (r1?.error) { showToast('⚠️ Sync error — check connection'); return false; }
   const r2 = await sheetRequest({ action: 'write', sheet: 'Expenses', data: data.expenses, headers: ['id','category','desc','amount','date','paidBy','bookingId'] });
   if (r2?.error) { showToast('⚠️ Sync error — check connection'); return false; }
@@ -568,10 +860,70 @@ function nightsBetween(a, b) {
   return Math.max(0, Math.round((d2 - d1) / 86400000));
 }
 
+let _toastTimer;
 function showToast(msg) {
   const t = document.getElementById('toast');
-  t.textContent = msg; t.style.opacity = '1';
-  setTimeout(() => t.style.opacity = '0', 2500);
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ══ FUN: celebrations ══════════════════════════════════
+const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function celebrateConfetti(count = 70) {
+  if (reduceMotion()) return;
+  const colors = ['#2A6B7C','#3E8FA3','#D4614A','#F2B84B','#6B4C9B','#2E7D55','#FF8FA3','#7ef0ff'];
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-bit';
+    const size = 6 + Math.random() * 8;
+    el.style.cssText = `left:${Math.random() * 100}vw;width:${size}px;height:${size * 1.7}px;background:${colors[i % colors.length]};` +
+      `--dx:${(Math.random() - .5) * 260}px;--rot:${360 + Math.random() * 720}deg;` +
+      `animation-duration:${1.8 + Math.random() * 1.6}s;animation-delay:${Math.random() * .4}s;` +
+      `border-radius:${Math.random() > .5 ? '50%' : '2px'}`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4500);
+  }
+}
+
+function celebrateMoney(amount) {
+  if (reduceMotion()) return;
+  const bits = ['💵', '💰', '🤑', '💸', '🪙'];
+  for (let i = 0; i < 20; i++) {
+    const el = document.createElement('div');
+    el.className = 'money-bit';
+    el.textContent = bits[Math.floor(Math.random() * bits.length)];
+    el.style.cssText = `left:${6 + Math.random() * 88}vw;bottom:-50px;font-size:${22 + Math.random() * 24}px;` +
+      `--dx:${(Math.random() - .5) * 180}px;--rot:${(Math.random() - .5) * 70}deg;` +
+      `animation-duration:${1.9 + Math.random() * 1.5}s;animation-delay:${Math.random() * .7}s`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4500);
+  }
+  if (amount > 0) {
+    const pop = document.createElement('div');
+    pop.className = 'cash-pop';
+    pop.textContent = '+ ' + fmtEGP(amount) + ' 💸';
+    document.body.appendChild(pop);
+    setTimeout(() => pop.remove(), 2000);
+  }
+}
+
+// numbers roll up/down to their new value
+function countTo(id, target) {
+  const el = document.getElementById(id); if (!el) return;
+  const from = typeof el._val === 'number' ? el._val : 0;
+  el._val = target;
+  cancelAnimationFrame(el._raf);
+  if (reduceMotion() || from === target) { el.textContent = fmtEGP(target); return; }
+  const start = performance.now(), dur = 750;
+  const tick = now => {
+    const t = Math.min(1, (now - start) / dur);
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = fmtEGP(Math.round(from + (target - from) * eased));
+    if (t < 1) el._raf = requestAnimationFrame(tick);
+  };
+  el._raf = requestAnimationFrame(tick);
 }
 
 // ══ VIEWS ══════════════════════════════════════════════
@@ -584,7 +936,37 @@ function showView(name, btn) {
 }
 
 // ══ PROFIT LOGIC ══════════════════════════════════════
+function hasInst(b) { return Array.isArray(b.installments) && b.installments.length > 0; }
+
+function parseObj(v) {
+  if (v && typeof v === 'object') return v;
+  if (!v) return null;
+  try { const o = JSON.parse(v); return o && typeof o === 'object' ? o : null; } catch (e) { return null; }
+}
+
+function parseInst(v) {
+  if (Array.isArray(v)) return v;
+  if (!v) return [];
+  try { const a = JSON.parse(v); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+}
+
+function addMonthsISO(iso, k) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const last = new Date(y, m - 1 + k + 1, 0).getDate();
+  const t = new Date(y, m - 1 + k, Math.min(d, last));
+  return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+}
+
+// Monthly-payment bookings: status follows the installments (unless cancelled)
+function syncInstallmentStatus(b) {
+  if (!hasInst(b) || b.status === 'cancelled') return;
+  const paid = b.installments.filter(i => i.paid).length;
+  b.status = paid === 0 ? 'pending' : (paid === b.installments.length ? 'confirmed' : 'downpayment');
+}
+
 function cashReceived(b) {
+  // Monthly-payment bookings: cash received = installments marked paid (kept even if cancelled later)
+  if (hasInst(b)) return b.installments.filter(i => i.paid).reduce((s, i) => s + Number(i.amount || 0), 0);
   if (b.status === 'cancelled') {
     // Keep downpayment only if it was recorded (downpayment status was reached before cancellation)
     return Number(b.keepDownpayment ? b.downpayment||0 : 0);
@@ -595,13 +977,14 @@ function cashReceived(b) {
   return 0;
 }
 
-function calcProfit() {
-  const revenue = data.bookings.reduce((s,b) => s + cashReceived(b), 0);
-  const totalExp = data.expenses.reduce((s,e) => s + Number(e.amount||0), 0);
+function calcProfit(season = currentSeason) {
+  const bks = bookingsInScope(season), exps = expensesInScope(season);
+  const revenue = bks.reduce((s,b) => s + cashReceived(b), 0);
+  const totalExp = exps.reduce((s,e) => s + Number(e.amount||0), 0);
   const netProfit = revenue - totalExp;
-  const etPaid = data.expenses.filter(e => e.paidBy === 'ET').reduce((s,e) => s + Number(e.amount||0), 0);
-  const natPaid = data.expenses.filter(e => e.paidBy === 'Nathalie').reduce((s,e) => s + Number(e.amount||0), 0);
-  const unknownPaid = data.expenses.filter(e => !e.paidBy || e.paidBy === '').reduce((s,e) => s + Number(e.amount||0), 0);
+  const etPaid = exps.filter(e => e.paidBy === 'ET').reduce((s,e) => s + Number(e.amount||0), 0);
+  const natPaid = exps.filter(e => e.paidBy === 'Nathalie').reduce((s,e) => s + Number(e.amount||0), 0);
+  const unknownPaid = exps.filter(e => !e.paidBy || e.paidBy === '').reduce((s,e) => s + Number(e.amount||0), 0);
   const eachExpenseShare = totalExp / 2;
   // Each person: half revenue, minus half expenses, adjusted for who physically paid
   const etFinal = revenue/2 - totalExp + etPaid;
@@ -609,15 +992,170 @@ function calcProfit() {
   // Who owes who: positive = ET owes Nathalie, negative = Nathalie owes ET
   const netPosition = natFinal - etFinal; // if nat earned more than ET after adjustments
   const diff = Math.abs(etPaid - natPaid) / 2;
-  const pendingRevenue = data.bookings.filter(b => b.status === 'downpayment')
-    .reduce((s,b) => s + (Number(b.price||0) - Number(b.downpayment||0)), 0)
-    + data.bookings.filter(b => b.status === 'pending')
-    .reduce((s,b) => s + Number(b.price||0), 0);
+  const pendingRevenue = bks.filter(b => b.status !== 'cancelled').reduce((s,b) => {
+    if (hasInst(b)) return s + (Number(b.price||0) - cashReceived(b));
+    if (b.status === 'downpayment') return s + (Number(b.price||0) - Number(b.downpayment||0));
+    if (b.status === 'pending') return s + Number(b.price||0);
+    return s;
+  }, 0);
   return { revenue, totalExp, netProfit, etPaid, natPaid, unknownPaid, eachExpenseShare, etFinal, natFinal, diff, pendingRevenue };
+}
+
+// ══ SEASONS ════════════════════════════════════════════
+// Summer = Jun 1 – Sep 30 · Winter = Oct 1 – May 31 (assigned by check-in date / expense date)
+let currentSeason = localStorage.getItem('stella_season') || 'all';
+
+function isoOf(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function escAttr(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+
+function seasonKeyOf(dateStr) {
+  const d = parseDate(dateStr); if (!d) return null;
+  const m = d.getMonth() + 1, y = d.getFullYear();
+  if (m >= 6 && m <= 9) return 'S' + y;
+  return m >= 10 ? 'W' + y : 'W' + (y - 1);
+}
+function seasonLabel(k) {
+  const y = parseInt(k.slice(1));
+  return k[0] === 'S' ? 'Summer ' + y : 'Winter ' + y + '-' + String(y + 1).slice(2);
+}
+function seasonWindow(k) {
+  const y = parseInt(k.slice(1));
+  return k[0] === 'S' ? [y + '-06-01', y + '-09-30'] : [y + '-10-01', (y + 1) + '-05-31'];
+}
+function bookingsInScope(season = currentSeason) {
+  return season === 'all' ? [...data.bookings] : data.bookings.filter(b => seasonKeyOf(b.checkin) === season);
+}
+function expensesInScope(season = currentSeason) {
+  return season === 'all' ? [...data.expenses] : data.expenses.filter(e => seasonKeyOf(e.date) === season);
+}
+function setSeason(v) {
+  currentSeason = v;
+  localStorage.setItem('stella_season', v);
+  renderAll();
+}
+function renderSeasonBar() {
+  const sel = document.getElementById('season-select'); if (!sel) return;
+  const keys = new Set();
+  data.bookings.forEach(b => { const k = seasonKeyOf(b.checkin); if (k) keys.add(k); });
+  data.expenses.forEach(e => { const k = seasonKeyOf(e.date); if (k) keys.add(k); });
+  const nowKey = seasonKeyOf(isoOf(new Date())); if (nowKey) keys.add(nowKey);
+  if (currentSeason !== 'all') keys.add(currentSeason);
+  const sortVal = k => parseInt(k.slice(1)) * 10 + (k[0] === 'S' ? 0 : 5);
+  const sorted = [...keys].sort((a, b) => sortVal(b) - sortVal(a));
+  sel.innerHTML = '<option value="all">All time</option>' + sorted.map(k => `<option value="${k}">${seasonLabel(k)}</option>`).join('');
+  sel.value = currentSeason;
+}
+
+function bookedNightSet(windowStart, windowEnd) {
+  const nights = new Set();
+  data.bookings.forEach(b => {
+    if (b.status === 'cancelled') return;
+    const ci = parseDate(b.checkin), co = parseDate(b.checkout); if (!ci || !co) return;
+    for (let d = new Date(ci); d < co; d.setDate(d.getDate() + 1)) {
+      const iso = isoOf(d);
+      if ((!windowStart || iso >= windowStart) && (!windowEnd || iso <= windowEnd)) nights.add(iso);
+    }
+  });
+  return nights;
+}
+function updateOccupancyCard() {
+  const v = document.getElementById('card-occ'), s = document.getElementById('card-occ-sub'); if (!v) return;
+  if (currentSeason === 'all') {
+    v.textContent = bookedNightSet().size + ' nights';
+    s.textContent = 'booked across all seasons';
+  } else {
+    const [ws, we] = seasonWindow(currentSeason);
+    const booked = bookedNightSet(ws, we).size;
+    const total = Math.round((parseDate(we) - parseDate(ws)) / 86400000) + 1;
+    v.textContent = Math.round(booked * 100 / total) + '%';
+    s.textContent = booked + ' of ' + total + ' nights booked';
+  }
+}
+
+// ══ PAYMENTS DUE ═══════════════════════════════════════
+function dueItems() {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const daysTo = ds => { const d = parseDate(ds); return d ? Math.round((d - today) / 86400000) : null; };
+  const items = [];
+  data.bookings.forEach(b => {
+    if (b.status === 'cancelled') return;
+    if (hasInst(b)) {
+      b.installments.forEach(i => {
+        if (i.paid) return;
+        const days = daysTo(i.due);
+        if (days !== null && days <= 7) items.push({ b, amount: Number(i.amount || 0), days });
+      });
+    } else if (b.status !== 'confirmed') {
+      const bal = Number(b.price || 0) - cashReceived(b);
+      const days = daysTo(b.checkin), out = daysTo(b.checkout);
+      if (bal > 0 && days !== null && days <= 7 && out !== null && out >= 0) items.push({ b, amount: bal, days });
+    }
+  });
+  return items.sort((a, b) => a.days - b.days);
+}
+function dueWhen(days) { return days < 0 ? Math.abs(days) + 'd overdue' : days === 0 ? 'today' : 'in ' + days + 'd'; }
+function buildDueMap() { const m = {}; dueItems().forEach(x => { (m[x.b.id] = m[x.b.id] || []).push(x); }); return m; }
+function goToBookings() { const btn = document.querySelectorAll('nav button')[1]; if (btn) btn.click(); }
+function renderDueStrip() {
+  const el = document.getElementById('due-strip'); if (!el) return;
+  const items = dueItems();
+  if (!items.length) { el.classList.remove('show'); el.innerHTML = ''; return; }
+  const total = items.reduce((s, x) => s + x.amount, 0);
+  el.innerHTML = `<span class="due-title">⏰ ${items.length} payment${items.length > 1 ? 's' : ''} to collect · ${fmtEGP(total)}</span>` +
+    items.map(x => `<button class="due-chip ${x.days < 0 ? 'overdue' : ''}" onclick="goToBookings()">${x.b.name || 'Unnamed'} · ${fmtEGP(x.amount)} · ${dueWhen(x.days)}</button>`).join('');
+  el.classList.add('show');
+}
+
+// ══ NATHALIE BALANCE (shared by top card + Settlements tab) ═
+function calcNathalieBalance() {
+  const c = calcProfit('all'); // all-time, never season-filtered
+  const totalPaid = data.settlements.filter(s => isToNathalie(s)).reduce((s, x) => s + Number(x.amount || 0), 0);
+  const totalReceivedBack = data.settlements.filter(s => isToET(s)).reduce((s, x) => s + Number(x.amount || 0), 0);
+  return { natFinal: c.natFinal, totalPaid, totalReceivedBack, stillOwed: c.natFinal - totalPaid + totalReceivedBack };
+}
+
+// ══ DOUBLE-BOOKING CHECK ═══════════════════════════════
+function findOverlaps(checkin, checkout, excludeId) {
+  if (!checkin || !checkout || checkin >= checkout) return [];
+  return data.bookings.filter(o => {
+    if (o.id === excludeId || o.status === 'cancelled') return false;
+    const oi = toISODate(o.checkin), oo = toISODate(o.checkout);
+    return oi && oo && checkin < oo && checkout > oi; // back-to-back (checkout = next check-in) is fine
+  });
+}
+function overlapText(list) {
+  return list.map(o => `${o.name || 'Unnamed'} (${fmtDate(o.checkin).slice(0, 6)} → ${fmtDate(o.checkout).slice(0, 6)})`).join(', ');
+}
+function updateOverlapWarning() {
+  const el = document.getElementById('overlap-warning'); if (!el) return;
+  const list = findOverlaps(document.getElementById('b-checkin').value, document.getElementById('b-checkout').value, editingBookingId);
+  if (list.length) { el.textContent = '⚠️ These dates overlap with: ' + overlapText(list); el.style.display = 'block'; }
+  else { el.style.display = 'none'; el.textContent = ''; }
+}
+
+// ══ EXPENSES: inline editing ═══════════════════════════
+const EXPENSE_CATEGORIES = ['Cleaning', 'Beach Cards', 'Maintenance', 'Utilities', 'Supplies', 'Furniture', 'Other'];
+
+async function inlineSaveExpense(id, field, value) {
+  const e = data.expenses.find(x => x.id === id); if (!e) return;
+  const parsed = field === 'amount' ? (parseFloat(value) || 0) : value;
+  if (field === 'date' && toISODate(e.date) === parsed) return;
+  if (String(e[field] == null ? '' : e[field]) === String(parsed)) return;
+  e[field] = parsed;
+  if (field === 'paidBy') {
+    const sel = document.querySelector('#erow-' + id + ' .payer-sel');
+    if (sel) sel.className = 'inline-select payer-sel ' + (parsed === 'ET' ? 'et' : 'nat');
+  }
+  updateSummaryCards();
+  renderProfit(calcProfit());
+  renderSettlements();
+  await save();
 }
 
 // ══ RENDER ALL ═════════════════════════════════════════
 function renderAll() {
+  renderSeasonBar();
+  renderDueStrip();
   updateSummaryCards();
   renderCalendar();
   renderBookingsList();
@@ -664,10 +1202,8 @@ function isToET(s) {
 }
 
 function renderSettlements() {
-  const c = calcProfit();
-  const totalPaid = data.settlements.filter(s => isToNathalie(s)).reduce((s,x) => s + Number(x.amount||0), 0);
-  const totalReceivedBack = data.settlements.filter(s => isToET(s)).reduce((s,x) => s + Number(x.amount||0), 0);
-  const stillOwed = c.natFinal - totalPaid + totalReceivedBack;
+  const c = { natFinal: calcNathalieBalance().natFinal };
+  const { totalPaid, totalReceivedBack, stillOwed } = calcNathalieBalance();
 
   document.getElementById('settlement-balance').innerHTML = `
     <div style="font-size:34px;font-weight:700;color:${stillOwed > 0 ? 'var(--coral)' : stillOwed < 0 ? 'var(--green)' : 'var(--green)'}">
@@ -750,8 +1286,10 @@ function goToday() { const n = new Date(); calYear = n.getFullYear(); calMonth =
 // ══ BOOKINGS LIST (INLINE EDIT) ════════════════════════
 function renderBookingsList() {
   const el = document.getElementById('bookings-list');
-  if (!data.bookings.length) { el.innerHTML = '<div class="empty"><div class="icon">🛏️</div><p>No bookings yet.</p></div>'; return; }
-  const sorted = [...data.bookings].sort((a,b) => (a.checkin||'').localeCompare(b.checkin||''));
+  if (!data.bookings.length) { el.innerHTML = '<div class="empty"><div class="icon">🛏️</div><p>No bookings yet. The beach is waiting! 🌊</p></div>'; return; }
+  const sorted = bookingsInScope().sort((a,b) => (a.checkin||'').localeCompare(b.checkin||''));
+  if (!sorted.length) { el.innerHTML = '<div class="empty"><div class="icon">🔎</div><p>No bookings in this season.</p></div>'; return; }
+  const dueMap = buildDueMap();
   const sc = { confirmed:'#2E7D55', downpayment:'#C87D2A', pending:'#7A7267', cancelled:'#D4614A' };
   const sl = { confirmed:'Confirmed', downpayment:'Downpayment Paid', pending:'Pending', cancelled:'Cancelled' };
 
@@ -760,7 +1298,39 @@ function renderBookingsList() {
     const col = BOOKING_COLORS[ri % BOOKING_COLORS.length];
     const nights = b.checkin && b.checkout ? nightsBetween(b.checkin, b.checkout) : '—';
     const received = cashReceived(b);
-    const showDp = b.status === 'downpayment';
+    const isInst = hasInst(b);
+    const di = dueMap[b.id];
+    const dueBadge = di ? (() => {
+      const tot = di.reduce((s, x) => s + x.amount, 0), md = Math.min(...di.map(x => x.days));
+      return `<span class="due-badge ${md < 0 ? 'overdue' : ''}">⏰ ${fmtEGP(tot)} ${md < 0 ? Math.abs(md) + 'd overdue' : md === 0 ? 'due today' : 'due in ' + md + 'd'}</span>`;
+    })() : '';
+    const showDp = b.status === 'downpayment' && !isInst;
+    const today = new Date().toISOString().slice(0, 10);
+    const instHtml = isInst ? `<div class="inst-row">
+          <span class="inst-label">Monthly payments · ${b.installments.filter(i => i.paid).length}/${b.installments.length} paid</span>
+          ${b.installments.map((i, k) => {
+            const overdue = !i.paid && i.due < today && b.status !== 'cancelled';
+            return `<button class="inst-chip ${i.paid ? 'paid' : overdue ? 'overdue' : ''}" onclick="toggleInstallment('${b.id}',${k})" title="Click to mark as ${i.paid ? 'unpaid' : 'paid'}">${fmtDate(i.due).slice(0, 6)} · ${fmtEGP(i.amount)}${i.paid ? ' ✓' : ''}</button>`;
+          }).join('')}
+        </div>` : '';
+    const statusHtml = isInst
+      ? `<select class="inline-select" style="color:${b.status==='cancelled'?'#D4614A':'#2A6B7C'}" onchange="inlineSaveStatus('${b.id}',this)">
+          <option value="active" ${b.status!=='cancelled'?'selected':''}>Active</option>
+          <option value="cancelled" ${b.status==='cancelled'?'selected':''}>Cancelled</option>
+        </select>`
+      : `<select class="inline-select" style="color:${sc[b.status]||'var(--muted)'}" onchange="inlineSaveStatus('${b.id}',this)">
+          <option value="pending" ${b.status==='pending'?'selected':''}>Pending</option>
+          <option value="downpayment" ${b.status==='downpayment'?'selected':''}>Downpayment Paid</option>
+          <option value="confirmed" ${b.status==='confirmed'?'selected':''}>Confirmed</option>
+          <option value="cancelled" ${b.status==='cancelled'?'selected':''}>Cancelled</option>
+        </select>`;
+    const totalHtml = isInst
+      ? `<div style="font-size:11px;color:var(--muted);text-align:right">Total <strong style="font-size:14px;color:var(--ink)">${fmtEGP(b.price)}</strong><br>${b.installments.length} × ${fmtEGP(b.installments[0].amount)}</div>`
+      : `<div style="display:flex;align-items:center;gap:4px">
+            <span style="font-size:11px;color:var(--muted)">Total</span>
+            <input type="number" class="inline-field inline-price" value="${b.price||0}"
+              onblur="inlineSave('${b.id}','price',this.value)" onkeydown="if(event.key==='Enter')this.blur()"/>
+          </div>`;
     return `<div class="booking-row" id="brow-${b.id}" style="align-items:flex-start;padding:12px 20px">
       <div class="booking-color-dot" style="background:${b.status==='cancelled'?'#ccc':col};margin-top:6px;flex-shrink:0"></div>
       <div class="booking-info" style="flex:1;min-width:0">
@@ -770,6 +1340,7 @@ function renderBookingsList() {
           <input class="inline-field" style="font-size:12px;color:var(--muted);width:130px" value="${b.phone||''}"
             placeholder="phone" onblur="inlineSave('${b.id}','phone',this.value)" onkeydown="if(event.key==='Enter')this.blur()"/>
           <span class="saving-indicator" id="saving-${b.id}">saving…</span>
+          ${dueBadge}
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <input type="date" class="inline-field" style="font-size:12px;color:var(--muted);width:130px" value="${toISODate(b.checkin)||''}"
@@ -777,7 +1348,7 @@ function renderBookingsList() {
           <span style="font-size:11px;color:var(--muted)">→</span>
           <input type="date" class="inline-field" style="font-size:12px;color:var(--muted);width:130px" value="${toISODate(b.checkout)||''}"
             onblur="inlineSave('${b.id}','checkout',this.value)"/>
-          <span style="font-size:12px;color:var(--muted)">${nights} night${nights!==1?'s':''}</span>
+          <span style="font-size:12px;color:var(--muted)">${nights} night${nights!==1?'s':''}${(typeof nights === 'number' && nights > 0 && Number(b.price) > 0) ? ' · ~' + fmtEGP(Math.round(Number(b.price) / nights)) + '/night' : ''}</span>
         </div>
         <div style="margin-top:4px">
           <textarea class="inline-field" style="font-size:11px;color:var(--muted);width:100%;resize:none;height:32px;line-height:1.4"
@@ -785,21 +1356,12 @@ function renderBookingsList() {
             onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();this.blur()}"
           >${b.notes||''}</textarea>
         </div>
+        ${instHtml}
       </div>
       <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;margin-left:12px">
-        <select class="inline-select" style="color:${sc[b.status]||'var(--muted)'}"
-          onchange="inlineSaveStatus('${b.id}',this)">
-          <option value="pending" ${b.status==='pending'?'selected':''}>Pending</option>
-          <option value="downpayment" ${b.status==='downpayment'?'selected':''}>Downpayment Paid</option>
-          <option value="confirmed" ${b.status==='confirmed'?'selected':''}>Confirmed</option>
-          <option value="cancelled" ${b.status==='cancelled'?'selected':''}>Cancelled</option>
-        </select>
+        ${statusHtml}
         <div class="inline-dp-wrap">
-          <div style="display:flex;align-items:center;gap:4px">
-            <span style="font-size:11px;color:var(--muted)">Total</span>
-            <input type="number" class="inline-field inline-price" value="${b.price||0}"
-              onblur="inlineSave('${b.id}','price',this.value)" onkeydown="if(event.key==='Enter')this.blur()"/>
-          </div>
+          ${totalHtml}
           <div id="dp-row-${b.id}" style="display:${showDp?'flex':'none'};align-items:center;gap:4px">
             <span style="font-size:11px;color:#C87D2A">↓ DP</span>
             <input type="number" class="inline-field inline-price" style="color:#C87D2A" value="${b.downpayment||0}"
@@ -809,7 +1371,10 @@ function renderBookingsList() {
             Received: <strong class="received-label" style="color:${received>0?'var(--green)':'var(--muted)'}">${fmtEGP(received)}</strong>
           </div>
         </div>
-        <button class="btn-icon" style="font-size:12px" onclick="deleteBooking('${b.id}')">🗑️</button>
+        <div style="display:flex;gap:6px">
+          <button class="btn-icon" style="font-size:12px" title="Open the full booking panel" onclick="editBooking('${b.id}')">✏️</button>
+          <button class="btn-icon" style="font-size:12px" onclick="deleteBooking('${b.id}')">🗑️</button>
+        </div>
       </div>
     </div>`;
   }).join('');
@@ -819,19 +1384,37 @@ async function inlineSave(id, field, value) {
   const b = data.bookings.find(x => x.id === id); if (!b) return;
   const parsed = (field === 'price' || field === 'downpayment') ? (parseFloat(value)||0) : value;
   if (String(b[field]) === String(parsed)) return; // no change
+  const cashBefore = cashReceived(b);
   b[field] = parsed;
+  let clashMsg = '';
+  if (field === 'checkin' || field === 'checkout') {
+    const clash = findOverlaps(toISODate(b.checkin), toISODate(b.checkout), b.id);
+    if (clash.length) clashMsg = '⚠️ Overlaps with ' + overlapText(clash);
+  }
   showSaving(id);
   // Update received display inline without full re-render
   updateReceivedDisplay(id);
   updateSummaryCards();
+  renderDueStrip();
+  const cashAfter = cashReceived(b);
+  if (cashAfter > cashBefore) celebrateMoney(cashAfter - cashBefore);
   await save();
+  if (clashMsg) showToast(clashMsg); // show last, so "Saved & synced" doesn't cover it
 }
 
 async function inlineSaveStatus(id, selectEl) {
   const b = data.bookings.find(x => x.id === id); if (!b) return;
+  if (hasInst(b)) {
+    b.status = selectEl.value === 'cancelled' ? 'cancelled' : 'pending';
+    syncInstallmentStatus(b);
+    renderAll();
+    await save();
+    return;
+  }
   const newStatus = selectEl.value;
   const prevStatus = b.status;
   if (newStatus === prevStatus) return;
+  const cashBefore = cashReceived(b);
   if (newStatus === 'cancelled') {
     b.keepDownpayment = prevStatus === 'downpayment' || prevStatus === 'confirmed';
   } else {
@@ -847,9 +1430,29 @@ async function inlineSaveStatus(id, selectEl) {
   updateReceivedDisplay(id);
   updateSummaryCards();
   showSaving(id);
+  renderDueStrip();
+  const cashAfter = cashReceived(b);
+  if (cashAfter > cashBefore) celebrateMoney(cashAfter - cashBefore);
   await save();
   // Re-render calendar only since status affects it
   renderCalendar();
+}
+
+async function toggleInstallment(id, k) {
+  const b = data.bookings.find(x => x.id === id);
+  if (!b || !hasInst(b) || !b.installments[k]) return;
+  const i = b.installments[k];
+  i.paid = !i.paid;
+  i.paidDate = i.paid ? new Date().toISOString().slice(0, 10) : '';
+  syncInstallmentStatus(b);
+  renderAll();
+  const chip = document.querySelectorAll('#brow-' + id + ' .inst-chip')[k];
+  if (chip) chip.classList.add('pop');
+  if (i.paid) {
+    celebrateMoney(Number(i.amount || 0));
+    if (b.installments.every(x => x.paid)) setTimeout(() => celebrateConfetti(90), 500);
+  }
+  await save();
 }
 
 function updateReceivedDisplay(id) {
@@ -865,19 +1468,26 @@ function updateReceivedDisplay(id) {
 
 function updateSummaryCards() {
   const c = calcProfit();
-  const visibleBookings = data.bookings.filter(b => b.status !== 'cancelled');
+  const visibleBookings = bookingsInScope().filter(b => b.status !== 'cancelled');
   const totalWorth = visibleBookings.reduce((s,b) => s + Number(b.price||0), 0);
-  document.getElementById('card-revenue').textContent = fmtEGP(c.revenue);
+  countTo('card-revenue', c.revenue);
   document.getElementById('card-bookings-count').textContent = visibleBookings.length + ' booking' + (visibleBookings.length !== 1 ? 's' : '') + (c.pendingRevenue > 0 ? ` · ${fmtEGP(c.pendingRevenue)} pending` : '');
-  document.getElementById('card-total-worth').textContent = fmtEGP(totalWorth);
+  countTo('card-total-worth', totalWorth);
   document.getElementById('card-worth-sub').textContent = `${fmtEGP(totalWorth - c.revenue)} still outstanding`;
-  document.getElementById('card-expenses').textContent = fmtEGP(c.totalExp);
-  document.getElementById('card-exp-count').textContent = data.expenses.length + ' item' + (data.expenses.length !== 1 ? 's' : '');
-  document.getElementById('card-profit').textContent = fmtEGP(c.netProfit);
-  document.getElementById('card-et').textContent = fmtEGP(c.etFinal);
+  countTo('card-expenses', c.totalExp);
+  const nExp = expensesInScope().length;
+  document.getElementById('card-exp-count').textContent = nExp + ' item' + (nExp !== 1 ? 's' : '');
+  countTo('card-profit', c.netProfit);
+  countTo('card-et', c.etFinal);
   document.getElementById('card-et-sub').textContent = 'ET net share';
-  document.getElementById('card-nat').textContent = fmtEGP(c.natFinal);
+  countTo('card-nat', c.natFinal);
   document.getElementById('card-nat-sub').textContent = 'Nathalie net share';
+  const nb = calcNathalieBalance();
+  countTo('card-owe', Math.abs(nb.stillOwed));
+  const oweEl = document.getElementById('card-owe');
+  if (oweEl) oweEl.style.color = nb.stillOwed > 0 ? 'var(--coral)' : 'var(--green)';
+  document.getElementById('card-owe-sub').textContent = nb.stillOwed > 0 ? 'after your payments so far' : nb.stillOwed < 0 ? "you've overpaid her" : 'all settled up ✅';
+  updateOccupancyCard();
 }
 
 function showSaving(id) {
@@ -890,19 +1500,37 @@ function showSaving(id) {
 // ══ EXPENSES LIST ══════════════════════════════════════
 function renderExpensesList() {
   const el = document.getElementById('expenses-list');
-  if (!data.expenses.length) { el.innerHTML = '<div class="empty"><div class="icon">💸</div><p>No expenses yet.</p></div>'; return; }
-  const sorted = [...data.expenses].sort((a,b) => (b.date||'').localeCompare(a.date||''));
-  el.innerHTML = sorted.map(e => {
-    const linked = e.bookingId ? data.bookings.find(b => b.id === e.bookingId) : null;
+  if (!data.expenses.length) { el.innerHTML = '<div class="empty"><div class="icon">💸</div><p>No expenses yet. Nothing broke, yay! 🎉</p></div>'; return; }
+  const list = expensesInScope().sort((a,b) => (toISODate(b.date)||'').localeCompare(toISODate(a.date)||''));
+  if (!list.length) { el.innerHTML = '<div class="empty"><div class="icon">🔎</div><p>No expenses in this season.</p></div>'; return; }
+  el.innerHTML = list.map(e => {
     const pc = e.paidBy === 'ET' ? 'et' : e.paidBy === 'Nathalie' ? 'nat' : '';
-    return `<div class="expense-row">
-      <div class="expense-category">${e.category}</div>
-      <div class="expense-payer ${pc}">${e.paidBy||'Unknown'}</div>
-      <div class="expense-info">
-        <div class="desc">${e.desc||e.category}</div>
-        <div class="meta">${fmtDate(e.date)}${linked ? ' · ' + linked.name : ''}</div>
+    const cats = [...new Set([...EXPENSE_CATEGORIES, e.category].filter(Boolean))];
+    return `<div class="expense-row" id="erow-${e.id}" style="flex-wrap:wrap">
+      <select class="inline-select" style="color:var(--muted);text-transform:uppercase;font-size:11px;background:var(--warm);border-radius:6px;padding:4px 8px"
+        onchange="inlineSaveExpense('${e.id}','category',this.value)">${cats.map(k => `<option ${k === e.category ? 'selected' : ''}>${k}</option>`).join('')}</select>
+      <select class="inline-select payer-sel ${pc}" onchange="inlineSaveExpense('${e.id}','paidBy',this.value)">
+        ${!pc ? '<option value="" selected>Unknown</option>' : ''}
+        <option value="ET" ${e.paidBy === 'ET' ? 'selected' : ''}>ET</option>
+        <option value="Nathalie" ${e.paidBy === 'Nathalie' ? 'selected' : ''}>Nathalie</option>
+      </select>
+      <div class="expense-info" style="flex:1;min-width:170px">
+        <input class="inline-field" style="font-size:14px;font-weight:500" value="${escAttr(e.desc)}" placeholder="description…"
+          onblur="inlineSaveExpense('${e.id}','desc',this.value)" onkeydown="if(event.key==='Enter')this.blur()"/>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:2px;flex-wrap:wrap">
+          <input type="date" class="inline-field" style="font-size:12px;color:var(--muted);width:135px" value="${toISODate(e.date) || ''}"
+            onblur="inlineSaveExpense('${e.id}','date',this.value)"/>
+          <select class="inline-select" style="font-size:11px;color:var(--muted);max-width:180px" onchange="inlineSaveExpense('${e.id}','bookingId',this.value)">
+            <option value="">— no booking —</option>
+            ${data.bookings.map(b => `<option value="${b.id}" ${b.id === e.bookingId ? 'selected' : ''}>${escAttr(b.name)} (${fmtDate(b.checkin).slice(0, 6)})</option>`).join('')}
+          </select>
+        </div>
       </div>
-      <div class="expense-amount">− ${fmtEGP(e.amount)}</div>
+      <div style="display:flex;align-items:center;gap:4px">
+        <span style="color:var(--coral);font-weight:700">−</span>
+        <input type="number" class="inline-field inline-price" style="color:var(--coral)" value="${e.amount || 0}"
+          onblur="inlineSaveExpense('${e.id}','amount',this.value)" onkeydown="if(event.key==='Enter')this.blur()"/>
+      </div>
       <div class="booking-actions">
         <button class="btn-icon" onclick="deleteExpense('${e.id}')">🗑️</button>
       </div>
@@ -954,7 +1582,7 @@ function renderProfit(c) {
     <div class="breakdown-row"><span>Nathalie takes home</span><span class="pos">${fmtEGP(c.natFinal)}</span></div>`;
 
   const cats = {};
-  data.expenses.forEach(e => { cats[e.category] = (cats[e.category]||0) + Number(e.amount||0); });
+  expensesInScope().forEach(e => { cats[e.category] = (cats[e.category]||0) + Number(e.amount||0); });
   document.getElementById('expense-by-category').innerHTML = Object.keys(cats).length
     ? Object.entries(cats).sort((a,b) => b[1]-a[1]).map(([cat,amt]) => `<div class="breakdown-row"><span>${cat}</span><span class="neg">− ${fmtEGP(amt)}</span></div>`).join('')
     : '<div class="empty" style="padding:20px"><p>No expenses yet.</p></div>';
@@ -966,109 +1594,347 @@ function renderProfit(c) {
 }
 
 // ══ BOOKING MODAL ══════════════════════════════════════
-function setStayMode(mode) {
-  document.getElementById('mode-dates').className = mode === 'dates' ? 'active-et' : '';
-  document.getElementById('mode-month').className = mode === 'month' ? 'active-et' : '';
-  document.getElementById('dates-fields').style.display = mode === 'dates' ? 'grid' : 'none';
-  document.getElementById('month-fields').style.display = mode === 'month' ? 'block' : 'none';
-  if (mode === 'month') {
-    const mi = document.getElementById('b-month');
-    if (!mi.value) {
-      const ci = document.getElementById('b-checkin').value;
-      mi.value = ci ? ci.slice(0, 7) : new Date().toISOString().slice(0, 7);
-    }
-    applyMonthMode();
+// ── tiny helpers ──
+const g = id => document.getElementById(id);
+function loadWeekendDays() {
+  try { const v = JSON.parse(localStorage.getItem('stella_weekend_days') || '[4,5]'); return Array.isArray(v) ? v : [4, 5]; } catch (e) { return [4, 5]; }
+}
+let weekendDays = loadWeekendDays();                 // 0=Sun … 6=Sat · default Thu + Fri nights
+let pricing = { overrides: {}, totalManual: false }; // per-night overrides + "total typed by hand" flag
+
+function isMonthlyMode() { return g('month-fields').style.display !== 'none'; }
+function rateNum(id) { return parseFloat(g(id).value) || 0; }
+function isMonthlyPay() { return isMonthlyMode() && g('b-monthly-pay').checked && rateNum('b-rate') > 0; }
+
+// ── nights & dates ──
+function nightsList() {
+  const ci = g('b-checkin').value, co = g('b-checkout').value, out = [];
+  if (!ci || !co || ci >= co) return out;
+  for (let d = parseDate(ci); isoOf(d) < co; d.setDate(d.getDate() + 1)) out.push(isoOf(d));
+  return out;
+}
+function setCheckout(ci, n) { const d = parseDate(ci); d.setDate(d.getDate() + n); g('b-checkout').value = isoOf(d); }
+function afterDatesChanged() {
+  const n = parseInt(g('b-nights').value) || 0;
+  document.querySelectorAll('#nights-quick .chip').forEach(b => b.classList.toggle('on', Number(b.dataset.n) === n));
+  recalcPrice(); updateOverlapWarning(); updateBookingSummary();
+}
+function onCheckinChange() {
+  const ci = g('b-checkin').value;
+  if (ci) {
+    let n = parseInt(g('b-nights').value) || 0;
+    if (!n) { const co = g('b-checkout').value; n = co && co > ci ? nightsBetween(ci, co) : 4; }
+    g('b-nights').value = n; setCheckout(ci, n);
   }
+  afterDatesChanged();
+}
+function onCheckoutChange() {
+  const ci = g('b-checkin').value, co = g('b-checkout').value;
+  g('b-nights').value = ci && co && co > ci ? nightsBetween(ci, co) : '';
+  afterDatesChanged();
+}
+function onNightsInput() {
+  const n = parseInt(g('b-nights').value) || 0, ci = g('b-checkin').value;
+  if (n > 0 && ci) setCheckout(ci, n);
+  afterDatesChanged();
+}
+function stepNights(d) { g('b-nights').value = Math.max(1, (parseInt(g('b-nights').value) || 0) + d); onNightsInput(); }
+function setNights(n) { g('b-nights').value = n; onNightsInput(); }
+
+// ── nightly pricing ──
+function isWeekendNight(iso) { return weekendDays.includes(parseDate(iso).getDay()); }
+function nightPrice(iso) {
+  if (pricing.overrides[iso] != null) return pricing.overrides[iso];
+  const r = rateNum('b-rate-night'), w = rateNum('b-rate-weekend');
+  return (w > 0 && isWeekendNight(iso)) ? w : r;
+}
+function calcNightlyTotal() { return nightsList().reduce((s, iso) => s + nightPrice(iso), 0); }
+function hasNightlyPricing() { return rateNum('b-rate-night') > 0 || rateNum('b-rate-weekend') > 0 || Object.keys(pricing.overrides).length > 0; }
+
+function recalcPrice(renderPanel = true) {
+  if (isMonthlyMode()) return;
+  const set = new Set(nightsList());
+  Object.keys(pricing.overrides).forEach(k => { if (!set.has(k)) delete pricing.overrides[k]; });
+  if (hasNightlyPricing() && !pricing.totalManual) g('b-price').value = calcNightlyTotal() || '';
+  g('wk-days').style.display = rateNum('b-rate-weekend') > 0 ? 'flex' : 'none';
+  if (renderPanel) renderNightsPanel();
+  updateTotalNote(); updateBookingSummary();
+}
+function onRateInput() { recalcPrice(); }
+function onTotalInput() {
+  if (!isMonthlyMode()) {
+    const v = g('b-price').value;
+    pricing.totalManual = hasNightlyPricing() && v !== '' && Number(v) !== calcNightlyTotal();
+  }
+  updateTotalNote(); updateBookingSummary();
+}
+function onTotalBlur() {
+  if (!isMonthlyMode() && g('b-price').value === '' && hasNightlyPricing()) { pricing.totalManual = false; recalcPrice(); }
+}
+function resetTotalAuto() { pricing.totalManual = false; recalcPrice(); }
+
+function updateTotalNote() {
+  const el = g('total-note'); if (!el) return;
+  if (isMonthlyMode()) {
+    const n = Math.max(1, parseInt(g('b-months').value) || 1), r = rateNum('b-rate');
+    el.textContent = r > 0 ? n + ' × ' + fmtEGP(r) : 'Enter a monthly rate to calculate it, or type the total.';
+    return;
+  }
+  if (!hasNightlyPricing()) { el.textContent = 'Tip: enter a rate per night and the total is calculated for you, or just type the total.'; return; }
+  if (pricing.totalManual) {
+    el.innerHTML = '✏️ Total typed by hand · calculated would be ' + fmtEGP(calcNightlyTotal()) + ' <a href="#" onclick="resetTotalAuto();return false">↺ use calculated</a>';
+    return;
+  }
+  const groups = [];
+  nightsList().forEach(iso => { const p = nightPrice(iso), grp = groups.find(x => x.p === p); grp ? grp.n++ : groups.push({ p, n: 1 }); });
+  el.textContent = groups.map(x => x.n + ' × ' + fmtEGP(x.p)).join(' + ');
 }
 
+function renderNightsPanel() {
+  const panel = g('nights-panel'); if (!panel) return;
+  const nights = nightsList();
+  if (!nights.length) { panel.innerHTML = '<div class="hint">Pick check-in and nights first.</div>'; return; }
+  const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], wk = rateNum('b-rate-weekend') > 0;
+  panel.innerHTML = nights.map(iso => {
+    const d = parseDate(iso), we = wk && isWeekendNight(iso), custom = pricing.overrides[iso] != null;
+    return `<div class="night-row ${we ? 'we' : ''}"><span class="nd">${names[d.getDay()]} ${fmtDate(iso).slice(0, 6)}</span><span class="tag">${custom ? 'edited' : we ? 'weekend' : ''}</span>
+      <input type="number" min="0" value="${nightPrice(iso) || ''}" oninput="onNightPrice('${iso}',this.value)"/></div>`;
+  }).join('') + '<button type="button" class="link-btn" onclick="resetNights()">↺ Reset nights to the rates</button>';
+}
+function onNightPrice(iso, v) {
+  if (v === '') delete pricing.overrides[iso]; else pricing.overrides[iso] = Number(v);
+  recalcPrice(false);
+}
+function resetNights() { pricing.overrides = {}; recalcPrice(); }
+function toggleNightsPanel() {
+  const p = g('nights-panel'), open = p.style.display === 'none';
+  p.style.display = open ? 'block' : 'none';
+  g('nights-toggle').textContent = (open ? '▾' : '▸') + ' Adjust each night';
+  if (open) renderNightsPanel();
+}
+function renderWeekendChips() {
+  const names = { 1: 'Mon', 2: 'Tue', 3: 'Wed', 4: 'Thu', 5: 'Fri', 6: 'Sat', 0: 'Sun' };
+  g('wk-days').innerHTML = '<span class="lbl">Weekend nights:</span>' +
+    [1, 2, 3, 4, 5, 6, 0].map(d => `<button type="button" class="chip ${weekendDays.includes(d) ? 'on' : ''}" onclick="toggleWeekendDay(${d})">${names[d]}</button>`).join('');
+}
+function toggleWeekendDay(d) {
+  weekendDays = weekendDays.includes(d) ? weekendDays.filter(x => x !== d) : [...weekendDays, d];
+  localStorage.setItem('stella_weekend_days', JSON.stringify(weekendDays));
+  renderWeekendChips(); recalcPrice();
+}
+
+// ── monthly stays ──
+function stepMonths(d) { g('b-months').value = Math.min(12, Math.max(1, (parseInt(g('b-months').value) || 1) + d)); applyMonthMode(); }
+function onMonthlyPayChange() { applyMonthMode(); }
 function applyMonthMode() {
-  const m = document.getElementById('b-month').value; // yyyy-mm
-  if (!m) return;
-  const n = parseInt(document.getElementById('b-months').value) || 1;
-  const [y, mo] = m.split('-').map(Number);
-  const start = new Date(y, mo - 1, 1);
-  const end = new Date(y, mo - 1 + n, 1); // 1st of the month after the last rented month
-  const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  document.getElementById('b-checkin').value = iso(start);
-  document.getElementById('b-checkout').value = iso(end);
-  const nights = Math.round((end - start) / 86400000);
-  document.getElementById('month-summary').textContent = fmtDate(iso(start)) + ' → ' + fmtDate(iso(end)) + ' · ' + nights + ' nights';
+  const s = g('b-month').value;
+  if (!s) { updateTotalNote(); updateBookingSummary(); return; }
+  const n = Math.max(1, parseInt(g('b-months').value) || 1);
+  const endIso = addMonthsISO(s, n); // same day, n months later (clamped for short months)
+  g('b-checkin').value = s; g('b-checkout').value = endIso;
+  let text = fmtDate(s) + ' → ' + fmtDate(endIso) + ' · ' + nightsBetween(s, endIso) + ' nights';
+  const rate = rateNum('b-rate');
+  if (rate > 0) {
+    g('b-price').value = rate * n;
+    if (g('b-monthly-pay').checked) {
+      const dues = Array.from({ length: n }, (_, k) => fmtDate(addMonthsISO(s, k)).slice(0, 6));
+      text += ' · ' + n + ' payment' + (n > 1 ? 's' : '') + ' of ' + fmtEGP(rate) + ' due ' + dues.join(', ');
+    }
+  }
+  g('month-summary').textContent = text;
+  renderStatusSeg(); toggleDownpaymentField(); updateTotalNote(); updateOverlapWarning(); updateBookingSummary();
+}
+function setStayMode(mode) {
+  const month = mode === 'month';
+  g('mode-dates').classList.toggle('on', !month);
+  g('mode-month').classList.toggle('on', month);
+  g('dates-fields').style.display = month ? 'none' : 'block';
+  g('month-fields').style.display = month ? 'block' : 'none';
+  g('price-nightly').style.display = month ? 'none' : 'block';
+  g('price-monthly').style.display = month ? 'block' : 'none';
+  if (month) {
+    if (!g('b-month').value) g('b-month').value = g('b-checkin').value || isoOf(new Date());
+    applyMonthMode();
+  } else {
+    const ci = g('b-checkin').value, co = g('b-checkout').value;
+    if (ci && co && co > ci) g('b-nights').value = nightsBetween(ci, co);
+    recalcPrice(); afterDatesChanged();
+  }
+  renderStatusSeg(); toggleDownpaymentField(); updateOverlapWarning(); updateBookingSummary();
 }
 
+// ── payment status ──
+function renderStatusSeg() {
+  const monthly = isMonthlyPay();
+  const opts = monthly ? [['pending', 'Active'], ['cancelled', 'Cancelled']]
+                       : [['pending', 'Pending'], ['downpayment', 'Downpayment paid'], ['confirmed', 'Fully paid'], ['cancelled', 'Cancelled']];
+  let val = g('b-status').value || 'pending';
+  if (!opts.some(o => o[0] === val)) val = 'pending';
+  g('b-status').value = val;
+  g('status-seg').innerHTML = opts.map(([v, l]) => `<button type="button" class="${v === val ? 'on ' + v : ''}" onclick="setStatusSeg('${v}')">${l}</button>`).join('') +
+    (monthly ? '<div class="hint" style="width:100%;margin-top:2px">Monthly payments are ticked off one by one from the Bookings tab.</div>' : '');
+}
+function setStatusSeg(v) { g('b-status').value = v; renderStatusSeg(); toggleDownpaymentField(); updateBookingSummary(); }
 function toggleDownpaymentField() {
-  const status = document.getElementById('b-status').value;
-  document.getElementById('b-downpayment-group').style.display = status === 'downpayment' ? 'block' : 'none';
+  g('b-downpayment-group').style.display = (g('b-status').value === 'downpayment' && !isMonthlyPay()) ? 'block' : 'none';
+}
+function setDownpayment(amt) { g('b-downpayment').value = amt; updateBookingSummary(); }
+function renderDpQuick() {
+  const grp = g('b-downpayment-group'), box = g('dp-quick');
+  if (!grp || grp.style.display === 'none') return;
+  const total = parseFloat(g('b-price').value) || 0, nights = nightsList();
+  const one = nights.length ? (nightPrice(nights[0]) || (total && Math.round(total / nights.length))) : 0;
+  const chips = [];
+  if (one > 0) chips.push([one, '1 night']);
+  if (total > 0) chips.push([Math.round(total / 2), 'Half']);
+  box.innerHTML = chips.map(([amt, l]) => `<button type="button" class="chip" onclick="setDownpayment(${amt})">${l} · ${fmtEGP(amt)}</button>`).join('');
 }
 
+// ── live summary bar ──
+function updateBookingSummary() {
+  const el = g('bk-summary'); if (!el) return;
+  const status = g('b-status').value;
+  if (status === 'cancelled') { el.innerHTML = '<span>🚫 Cancelled</span>'; return; }
+  const total = parseFloat(g('b-price').value) || 0;
+  const ci = g('b-checkin').value, co = g('b-checkout').value;
+  const n = ci && co && ci < co ? nightsBetween(ci, co) : 0;
+  let received = 0;
+  if (isMonthlyPay()) {
+    const prev = editingBookingId ? data.bookings.find(b => b.id === editingBookingId) : null;
+    received = (prev && hasInst(prev) ? prev.installments.filter(i => i.paid).length : 0) * rateNum('b-rate');
+  } else if (status === 'confirmed') received = total;
+  else if (status === 'downpayment') received = parseFloat(g('b-downpayment').value) || 0;
+  el.innerHTML = `<span>🌙 ${n} night${n !== 1 ? 's' : ''}</span><span>💰 ${fmtEGP(total)}</span>` +
+    `<span style="color:var(--green)">✅ ${fmtEGP(received)}</span><span style="color:#C87D2A">⏳ ${fmtEGP(Math.max(0, total - received))}</span>`;
+  renderDpQuick();
+}
+
+// ── validation ──
+function clearBkError() {
+  const box = g('bk-error'); if (box) { box.style.display = 'none'; box.textContent = ''; }
+  document.querySelectorAll('#booking-modal .err').forEach(x => x.classList.remove('err'));
+}
+function bkError(ids, msg) {
+  clearBkError();
+  ids.forEach(id => { const el = g(id); (el.closest('.money') || el).classList.add('err'); });
+  const box = g('bk-error'); box.textContent = '⚠️ ' + msg; box.style.display = 'block';
+  const first = g(ids[0]); first.scrollIntoView({ block: 'center', behavior: 'smooth' }); first.focus();
+}
+
+// ── open / edit / save ──
 function openBookingModal(prefillDate = null) {
   editingBookingId = null;
-  document.getElementById('booking-modal-title').textContent = 'New Booking';
-  document.getElementById('b-name').value = '';
-  document.getElementById('b-phone').value = '';
-  document.getElementById('b-checkin').value = prefillDate || '';
-  document.getElementById('b-checkout').value = '';
-  document.getElementById('b-price').value = '';
-  document.getElementById('b-downpayment').value = '';
-  document.getElementById('b-status').value = 'pending';
-  document.getElementById('b-notes').value = '';
-  document.getElementById('b-month').value = '';
-  document.getElementById('b-months').value = '1';
-  setStayMode('dates');
-  toggleDownpaymentField();
-  document.getElementById('booking-modal').classList.add('open');
+  g('booking-modal-title').textContent = 'New Booking';
+  g('bk-save').textContent = 'Save booking';
+  ['b-name', 'b-phone', 'b-checkin', 'b-checkout', 'b-nights', 'b-price', 'b-downpayment', 'b-notes', 'b-month', 'b-rate', 'b-rate-night', 'b-rate-weekend']
+    .forEach(id => { g(id).value = ''; });
+  g('b-months').value = '1'; g('b-monthly-pay').checked = true; g('b-status').value = 'pending';
+  pricing = { overrides: {}, totalManual: false };
+  weekendDays = loadWeekendDays();
+  g('nights-panel').style.display = 'none'; g('nights-toggle').textContent = '▸ Adjust each night';
+  clearBkError(); renderWeekendChips(); setStayMode('dates');
+  if (prefillDate) { g('b-checkin').value = prefillDate; onCheckinChange(); }
+  g('booking-modal').classList.add('open');
+  setTimeout(() => {   // only auto-focus the name if the user hasn't already clicked into a field
+    const a = document.activeElement;
+    if (!a || a === document.body || !g('booking-modal').contains(a)) g('b-name').focus();
+  }, 380);
 }
 
 function editBooking(id) {
   const b = data.bookings.find(x => x.id === id); if (!b) return;
   editingBookingId = id;
-  document.getElementById('booking-modal-title').textContent = 'Edit Booking';
-  document.getElementById('b-name').value = b.name || '';
-  document.getElementById('b-phone').value = b.phone || '';
-  document.getElementById('b-checkin').value = toISODate(b.checkin) || '';
-  document.getElementById('b-checkout').value = toISODate(b.checkout) || '';
-  document.getElementById('b-price').value = b.price || '';
-  document.getElementById('b-downpayment').value = b.downpayment || '';
-  document.getElementById('b-status').value = b.status || 'pending';
-  document.getElementById('b-notes').value = b.notes || '';
-  document.getElementById('b-month').value = '';
-  document.getElementById('b-months').value = '1';
-  setStayMode('dates');
-  toggleDownpaymentField();
+  g('booking-modal-title').textContent = 'Edit Booking';
+  g('bk-save').textContent = 'Save changes';
+  const ci = toISODate(b.checkin) || '', co = toISODate(b.checkout) || '';
+  g('b-name').value = b.name || ''; g('b-phone').value = b.phone || '';
+  g('b-checkin').value = ci; g('b-checkout').value = co;
+  g('b-nights').value = ci && co && co > ci ? nightsBetween(ci, co) : '';
+  g('b-price').value = b.price || ''; g('b-downpayment').value = b.downpayment || '';
+  g('b-status').value = b.status || 'pending'; g('b-notes').value = b.notes || '';
+  g('b-month').value = ''; g('b-months').value = '1'; g('b-rate').value = ''; g('b-monthly-pay').checked = true;
+  g('b-rate-night').value = ''; g('b-rate-weekend').value = '';
+  weekendDays = loadWeekendDays();
+  pricing = { overrides: {}, totalManual: false };
+  const pr = b.pricing && typeof b.pricing === 'object' ? b.pricing : null;
+  if (pr) {
+    g('b-rate-night').value = pr.rate || ''; g('b-rate-weekend').value = pr.weekendRate || '';
+    pricing.overrides = { ...(pr.overrides || {}) }; pricing.totalManual = !!pr.manual;
+    if (Array.isArray(pr.weekendDays)) weekendDays = [...pr.weekendDays];
+  }
+  g('nights-panel').style.display = 'none'; g('nights-toggle').textContent = '▸ Adjust each night';
+  clearBkError(); renderWeekendChips();
+  if (hasInst(b)) {
+    g('b-month').value = ci; g('b-months').value = String(b.installments.length); g('b-rate').value = b.installments[0].amount;
+    setStayMode('month');
+  } else {
+    setStayMode('dates');
+  }
+  updateBookingSummary();
   closeModals();
-  setTimeout(() => document.getElementById('booking-modal').classList.add('open'), 10);
+  setTimeout(() => g('booking-modal').classList.add('open'), 10);
 }
 
 async function saveBooking() {
-  const name = document.getElementById('b-name').value.trim();
-  const checkin = document.getElementById('b-checkin').value;
-  const checkout = document.getElementById('b-checkout').value;
-  const newStatus = document.getElementById('b-status').value;
-  if (!name) { alert('Please enter a renter name.'); return; }
-  if (!checkin || !checkout) { alert('Please set check-in and check-out dates.'); return; }
-  if (checkin >= checkout) { alert('Check-out must be after check-in.'); return; }
+  clearBkError();
+  const isNewBooking = !editingBookingId;
+  const name = g('b-name').value.trim();
+  const checkin = g('b-checkin').value, checkout = g('b-checkout').value;
+  const newStatus = g('b-status').value;
+  const monthly = isMonthlyPay();
+  if (!name) return bkError(['b-name'], 'Who is this booking for? Add a name.');
+  if (!checkin || !checkout) return bkError(isMonthlyMode() ? ['b-month'] : ['b-checkin'], 'Pick the check-in date and the number of nights.');
+  if (checkin >= checkout) return bkError(['b-checkout'], 'Check-out has to be after check-in.');
+  if (newStatus === 'downpayment' && !monthly && !(parseFloat(g('b-downpayment').value) > 0)) return bkError(['b-downpayment'], 'Enter the downpayment you received.');
+  const clashes = findOverlaps(checkin, checkout, editingBookingId);
+  if (clashes.length && !confirm('⚠️ These dates overlap with: ' + overlapText(clashes) + '\n\nSave anyway?')) return;
 
   // Determine if downpayment should be kept on cancellation
   const prevBooking = editingBookingId ? data.bookings.find(b => b.id === editingBookingId) : null;
   const prevStatus = prevBooking ? prevBooking.status : null;
   let keepDownpayment = prevBooking ? prevBooking.keepDownpayment || false : false;
-  if (newStatus === 'cancelled') {
-    // Keep downpayment only if it was already paid before cancellation
-    keepDownpayment = prevStatus === 'downpayment' || prevStatus === 'confirmed';
+  if (newStatus === 'cancelled') keepDownpayment = prevStatus === 'downpayment' || prevStatus === 'confirmed';
+
+  // Monthly payments: one installment per month, paid flags preserved when editing
+  let installments = [], price = parseFloat(g('b-price').value) || 0, rate = '', nMonths = '';
+  if (monthly) {
+    const start = g('b-month').value || checkin;
+    nMonths = Math.max(1, parseInt(g('b-months').value) || 1);
+    rate = rateNum('b-rate');
+    const old = prevBooking && hasInst(prevBooking) ? prevBooking.installments : [];
+    installments = Array.from({ length: nMonths }, (_, k) => ({
+      due: addMonthsISO(start, k), amount: rate,
+      paid: !!(old[k] && old[k].paid), paidDate: (old[k] && old[k].paidDate) || '',
+    }));
+    price = rate * nMonths;
+  }
+
+  // Nightly pricing is remembered so the booking reopens exactly as it was entered
+  let pricingOut = null;
+  if (!isMonthlyMode() && hasNightlyPricing()) {
+    const ov = {};
+    nightsList().forEach(iso => { if (pricing.overrides[iso] != null) ov[iso] = pricing.overrides[iso]; });
+    pricingOut = { rate: rateNum('b-rate-night'), weekendRate: rateNum('b-rate-weekend'), overrides: ov, manual: !!pricing.totalManual, weekendDays: [...weekendDays] };
   }
 
   const booking = {
     id: editingBookingId || genId(), name,
-    phone: document.getElementById('b-phone').value.trim(),
-    checkin, checkout,
-    price: parseFloat(document.getElementById('b-price').value) || 0,
-    downpayment: parseFloat(document.getElementById('b-downpayment').value) || 0,
-    status: newStatus,
-    keepDownpayment,
-    notes: document.getElementById('b-notes').value.trim(),
+    phone: g('b-phone').value.trim(),
+    checkin, checkout, price,
+    downpayment: monthly ? 0 : (parseFloat(g('b-downpayment').value) || 0),
+    status: newStatus, keepDownpayment,
+    notes: g('b-notes').value.trim(),
+    monthlyRate: rate, months: nMonths, installments,
+    pricing: pricingOut,
   };
+  if (monthly) syncInstallmentStatus(booking);
   if (editingBookingId) { const i = data.bookings.findIndex(b => b.id === editingBookingId); if (i >= 0) data.bookings[i] = booking; }
   else data.bookings.push(booking);
-  closeModals(); renderAll(); await save();
+  closeModals(); renderAll();
+  if (isNewBooking) celebrateConfetti();
+  const gained = cashReceived(booking) - (prevBooking ? cashReceived(prevBooking) : 0);
+  if (gained > 0) setTimeout(() => celebrateMoney(gained), isNewBooking ? 350 : 0);
+  await save();
 }
 
 async function deleteBooking(id) {
@@ -1122,27 +1988,61 @@ async function deleteExpense(id) {
 }
 
 // ══ DETAIL MODAL ══════════════════════════════════════
+function bookingNightPrices(b) {
+  const pr = b.pricing; if (!pr || typeof pr !== 'object') return null;
+  const ci = toISODate(b.checkin), co = toISODate(b.checkout); if (!ci || !co) return null;
+  const wd = Array.isArray(pr.weekendDays) ? pr.weekendDays : [4, 5];
+  const out = [];
+  for (let d = parseDate(ci); isoOf(d) < co; d.setDate(d.getDate() + 1)) {
+    const iso = isoOf(d), we = wd.includes(d.getDay()) && Number(pr.weekendRate) > 0;
+    const p = pr.overrides && pr.overrides[iso] != null ? Number(pr.overrides[iso]) : (we ? Number(pr.weekendRate) : (Number(pr.rate) || 0));
+    out.push({ iso, p, we, day: d.getDay() });
+  }
+  return out;
+}
+
 function showDetail(id) {
   const b = data.bookings.find(x => x.id === id); if (!b) return;
   const idx = data.bookings.findIndex(x => x.id === id);
-  const col = BOOKING_COLORS[idx % BOOKING_COLORS.length];
-  const nights = b.checkin && b.checkout ? nightsBetween(b.checkin, b.checkout) : '—';
-  const sl = { confirmed:'Confirmed', downpayment:'Downpayment Paid', pending:'Pending', cancelled:'Cancelled' };
-  const received = cashReceived(b);
-  document.getElementById('d-color').style.background = b.status === 'cancelled' ? '#ccc' : col;
-  document.getElementById('d-name').textContent = b.name || 'Unnamed';
-  document.getElementById('d-checkin').textContent = fmtDate(b.checkin);
-  document.getElementById('d-checkout').textContent = fmtDate(b.checkout);
-  document.getElementById('d-phone').textContent = b.phone || '—';
-  document.getElementById('d-price').textContent = fmtEGP(b.price);
-  document.getElementById('d-downpayment').textContent = b.downpayment > 0 ? fmtEGP(b.downpayment) : '—';
-  document.getElementById('d-received').textContent = fmtEGP(received);
-  document.getElementById('d-status').textContent = sl[b.status] || b.status;
-  document.getElementById('d-nights').textContent = nights + (nights !== '—' ? ' night' + (nights !== 1 ? 's' : '') : '');
-  document.getElementById('d-notes').textContent = b.notes || 'No notes.';
-  document.getElementById('d-edit-btn').onclick = () => { closeModals(); editBooking(id); };
-  document.getElementById('d-delete-btn').onclick = () => deleteBooking(id);
-  document.getElementById('detail-modal').classList.add('open');
+  const col = b.status === 'cancelled' ? '#ccc' : BOOKING_COLORS[idx % BOOKING_COLORS.length];
+  const nights = nightsBetween(b.checkin, b.checkout);
+  const total = Number(b.price || 0), received = cashReceived(b), balance = Math.max(0, total - received);
+  const sl = { confirmed: 'Fully paid', downpayment: 'Downpayment paid', pending: 'Pending', cancelled: 'Cancelled' };
+  const sc = { confirmed: '#2E7D55', downpayment: '#C87D2A', pending: '#7A7267', cancelled: '#D4614A' };
+  const isInst = hasInst(b);
+  let pill = sl[b.status] || b.status;
+  if (isInst && b.status !== 'cancelled') pill = b.installments.filter(i => i.paid).length + '/' + b.installments.length + ' months paid';
+
+  g('d-color').style.background = col;
+  g('d-name').textContent = b.name || 'Unnamed';
+  g('d-sub').textContent = fmtDate(b.checkin).slice(0, 6) + ' → ' + fmtDate(b.checkout).slice(0, 6) + ' · ' + nights + ' night' + (nights !== 1 ? 's' : '');
+  g('d-pill').textContent = pill; g('d-pill').style.background = sc[b.status] || '#2A6B7C';
+  g('d-price').textContent = fmtEGP(total);
+  g('d-received').textContent = fmtEGP(received); g('d-balance').textContent = fmtEGP(balance);
+  g('d-bar').style.width = '0%';
+  setTimeout(() => { g('d-bar').style.width = (total > 0 ? Math.min(100, Math.round(received * 100 / total)) : 0) + '%'; }, 60);
+  g('d-checkin').textContent = fmtDate(b.checkin); g('d-checkout').textContent = fmtDate(b.checkout);
+  g('d-phone').textContent = b.phone || '—';
+  if (isInst) { g('d-extra-label').textContent = 'Monthly rate'; g('d-extra').textContent = fmtEGP(b.installments[0].amount); }
+  else { g('d-extra-label').textContent = 'Average / night'; g('d-extra').textContent = (typeof nights === 'number' && nights > 0 && total > 0) ? fmtEGP(Math.round(total / nights)) : '—'; }
+
+  // breakdown: nightly prices, or the monthly payment schedule
+  const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  let bd = '';
+  if (isInst) {
+    bd = '<div class="dt-chips">' + b.installments.map(i => `<span class="dt-chip ${i.paid ? 'paid' : ''}">${fmtDate(i.due).slice(0, 6)} · ${fmtEGP(i.amount)}${i.paid ? ' ✓' : ''}</span>`).join('') + '</div>';
+  } else {
+    const np = bookingNightPrices(b);
+    if (np && np.length && np.length <= 21) {
+      bd = '<div class="dt-chips">' + np.map(n => `<span class="dt-chip ${n.we ? 'we' : ''}">${names[n.day]} ${fmtDate(n.iso).slice(0, 6)} · ${fmtEGP(n.p)}</span>`).join('') + '</div>';
+      if (b.pricing && b.pricing.manual) bd += '<div class="hint" style="margin:-6px 0 12px">✏️ The total was adjusted by hand.</div>';
+    }
+  }
+  g('d-breakdown').innerHTML = bd;
+  g('d-notes').textContent = b.notes || 'No notes.';
+  g('d-edit-btn').onclick = () => { closeModals(); editBooking(id); };
+  g('d-delete-btn').onclick = () => deleteBooking(id);
+  g('detail-modal').classList.add('open');
 }
 
 // ══ CLOSE ══════════════════════════════════════════════
