@@ -417,6 +417,14 @@ nav button.active { box-shadow: 0 4px 12px rgba(0,0,0,.18); }
 .dt-chip { font-size:11px; font-weight:600; padding:4px 10px; border-radius:12px; background:#F1ECE3; color:var(--muted); }
 .dt-chip.we { background:#E3F0F4; color:var(--ocean); } .dt-chip.paid { background:#E3F3EA; color:var(--green); }
 .dt-notes { background:var(--sand); border-radius:10px; padding:12px 14px; font-size:13px; color:var(--muted); font-style:italic; }
+
+.season-bar { flex-wrap:wrap; }
+.season-range { font-size:12px; font-weight:600; color:var(--muted); }
+.season-settings { background:#fff; border:1px solid var(--border); border-radius:12px; padding:12px 16px; margin:-4px 0 14px; animation:popIn .3s var(--spring) both; }
+.ss-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:13px; font-weight:600; color:var(--ink); }
+.ss-row select, .ss-row input { padding:7px 10px; border:1.5px solid var(--border); border-radius:8px; font-family:'Inter',sans-serif; font-size:13px; background:#fff; }
+.ss-row input { width:58px; }
+.ss-row .btn-primary, .ss-row .btn-secondary { padding:8px 16px; }
 </style>
 </head>
 <body>
@@ -442,7 +450,13 @@ nav button.active { box-shadow: 0 4px 12px rgba(0,0,0,.18); }
 
   <main>
     <div id="due-strip"></div>
-    <div class="season-bar"><label for="season-select">📆 Season</label><select id="season-select" onchange="setSeason(this.value)"></select></div>
+    <div class="season-bar">
+      <label for="season-select">📆 Season</label>
+      <select id="season-select" onchange="setSeason(this.value)"></select>
+      <span class="season-range" id="season-range"></span>
+      <button type="button" class="link-btn" style="padding:0" onclick="toggleSeasonSettings()">⚙️ Season dates</button>
+    </div>
+    <div class="season-settings" id="season-settings" style="display:none"></div>
     <!-- SUMMARY CARDS -->
     <div class="cards-row">
       <div class="card"><div class="label">Cash Received</div><div class="value" id="card-revenue" style="color:var(--ocean)">EGP 0</div><div class="sub" id="card-bookings-count">0 bookings</div></div>
@@ -1002,17 +1016,32 @@ function calcProfit(season = currentSeason) {
 }
 
 // ══ SEASONS ════════════════════════════════════════════
-// Summer = Jun 1 – Sep 30 · Winter = Oct 1 – May 31 (assigned by check-in date / expense date)
+// Each booking belongs to the season it CHECKS IN — its money and its nights both count there.
+// Expenses belong to the season of their own date. Season start dates can be changed (⚙️ Season dates).
 let currentSeason = localStorage.getItem('stella_season') || 'all';
+const DEFAULT_SEASON_RULES = { sm: 6, sd: 1, wm: 9, wd: 1 };    // Summer starts 1 Jun · Winter starts 1 Sep
+let seasonRules = (() => {
+  try {
+    const r = JSON.parse(localStorage.getItem('stella_season_rules_v2'));
+    if (r && r.sm && r.wm && r.sm * 100 + r.sd < r.wm * 100 + r.wd) return r;
+  } catch (e) {}
+  return { ...DEFAULT_SEASON_RULES };
+})();
 
 function isoOf(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function escAttr(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+function addDaysISO(iso, n) { const d = parseDate(iso); d.setDate(d.getDate() + n); return isoOf(d); }
 
+function seasonBounds(y) {
+  const p = n => String(n).padStart(2, '0'), r = seasonRules;
+  return { sum: y + '-' + p(r.sm) + '-' + p(r.sd), win: y + '-' + p(r.wm) + '-' + p(r.wd) };
+}
 function seasonKeyOf(dateStr) {
-  const d = parseDate(dateStr); if (!d) return null;
-  const m = d.getMonth() + 1, y = d.getFullYear();
-  if (m >= 6 && m <= 9) return 'S' + y;
-  return m >= 10 ? 'W' + y : 'W' + (y - 1);
+  const iso = toISODate(dateStr); if (!iso) return null;
+  const y = parseInt(iso.slice(0, 4)), b = seasonBounds(y);
+  if (iso >= b.win) return 'W' + y;
+  if (iso >= b.sum) return 'S' + y;
+  return 'W' + (y - 1);
 }
 function seasonLabel(k) {
   const y = parseInt(k.slice(1));
@@ -1020,7 +1049,9 @@ function seasonLabel(k) {
 }
 function seasonWindow(k) {
   const y = parseInt(k.slice(1));
-  return k[0] === 'S' ? [y + '-06-01', y + '-09-30'] : [y + '-10-01', (y + 1) + '-05-31'];
+  return k[0] === 'S'
+    ? [seasonBounds(y).sum, addDaysISO(seasonBounds(y).win, -1)]
+    : [seasonBounds(y).win, addDaysISO(seasonBounds(y + 1).sum, -1)];
 }
 function bookingsInScope(season = currentSeason) {
   return season === 'all' ? [...data.bookings] : data.bookings.filter(b => seasonKeyOf(b.checkin) === season);
@@ -1044,17 +1075,62 @@ function renderSeasonBar() {
   const sorted = [...keys].sort((a, b) => sortVal(b) - sortVal(a));
   sel.innerHTML = '<option value="all">All time</option>' + sorted.map(k => `<option value="${k}">${seasonLabel(k)}</option>`).join('');
   sel.value = currentSeason;
+  const rng = document.getElementById('season-range');
+  if (rng) {
+    if (currentSeason === 'all') rng.textContent = '';
+    else { const [a, b] = seasonWindow(currentSeason); rng.textContent = fmtDate(a).slice(0, 6) + ' → ' + fmtDate(b).slice(0, 6); }
+  }
+  updateSeasonHint();
 }
 
-function bookedNightSet(windowStart, windowEnd) {
+// ── season dates settings ──
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function toggleSeasonSettings() {
+  const el = document.getElementById('season-settings');
+  if (el.style.display === 'none') { renderSeasonSettings(); el.style.display = 'block'; } else el.style.display = 'none';
+}
+function renderSeasonSettings() {
+  const r = seasonRules;
+  const mSel = (id, v) => `<select id="${id}">${MONTH_NAMES.map((m, i) => `<option value="${i + 1}" ${i + 1 === v ? 'selected' : ''}>${m}</option>`).join('')}</select>`;
+  document.getElementById('season-settings').innerHTML =
+    `<div class="ss-row"><span>☀️ Summer starts</span>${mSel('ss-sm', r.sm)}<input type="number" id="ss-sd" min="1" max="31" value="${r.sd}"/>
+      <span>❄️ Winter starts</span>${mSel('ss-wm', r.wm)}<input type="number" id="ss-wd" min="1" max="31" value="${r.wd}"/>
+      <button type="button" class="btn-primary" onclick="saveSeasonRules()">Save</button>
+      <button type="button" class="btn-secondary" onclick="resetSeasonRules()">Reset</button></div>
+     <div class="hint" id="season-hint"></div>`;
+  updateSeasonHint();
+}
+function updateSeasonHint() {
+  const el = document.getElementById('season-hint'); if (!el) return;
+  const y = currentSeason !== 'all' ? parseInt(currentSeason.slice(1)) : new Date().getFullYear();
+  const fmt = k => { const [a, b] = seasonWindow(k); return seasonLabel(k) + ': ' + fmtDate(a).slice(0, 6) + ' → ' + fmtDate(b).slice(0, 6); };
+  el.innerHTML = fmt('S' + y) + ' · ' + fmt('W' + y) + '<br>A booking belongs to the season it checks in. Its money and its nights both count there.';
+}
+function saveSeasonRules() {
+  const clampDay = (m, d) => Math.min(Math.max(1, d || 1), new Date(2001, m, 0).getDate());
+  const sm = +document.getElementById('ss-sm').value, wm = +document.getElementById('ss-wm').value;
+  const sd = clampDay(sm, parseInt(document.getElementById('ss-sd').value)), wd = clampDay(wm, parseInt(document.getElementById('ss-wd').value));
+  if (!(sm * 100 + sd < wm * 100 + wd)) {
+    document.getElementById('season-hint').innerHTML = '<span style="color:var(--coral);font-weight:700">⚠️ Summer has to start earlier in the year than winter (for example Jun 1 and Sep 1).</span>';
+    return;
+  }
+  seasonRules = { sm, sd, wm, wd };
+  localStorage.setItem('stella_season_rules_v2', JSON.stringify(seasonRules));
+  renderAll(); renderSeasonSettings(); showToast('Season dates saved ✓');
+}
+function resetSeasonRules() {
+  seasonRules = { ...DEFAULT_SEASON_RULES };
+  localStorage.removeItem('stella_season_rules_v2');
+  renderAll(); renderSeasonSettings(); showToast('Back to the default season dates');
+}
+
+// ── occupancy: counts the nights of the bookings that belong to the selected season ──
+function bookedNightSet(list = data.bookings) {
   const nights = new Set();
-  data.bookings.forEach(b => {
+  list.forEach(b => {
     if (b.status === 'cancelled') return;
     const ci = parseDate(b.checkin), co = parseDate(b.checkout); if (!ci || !co) return;
-    for (let d = new Date(ci); d < co; d.setDate(d.getDate() + 1)) {
-      const iso = isoOf(d);
-      if ((!windowStart || iso >= windowStart) && (!windowEnd || iso <= windowEnd)) nights.add(iso);
-    }
+    for (let d = new Date(ci); d < co; d.setDate(d.getDate() + 1)) nights.add(isoOf(d));
   });
   return nights;
 }
@@ -1065,7 +1141,7 @@ function updateOccupancyCard() {
     s.textContent = 'booked across all seasons';
   } else {
     const [ws, we] = seasonWindow(currentSeason);
-    const booked = bookedNightSet(ws, we).size;
+    const booked = bookedNightSet(bookingsInScope(currentSeason)).size;
     const total = Math.round((parseDate(we) - parseDate(ws)) / 86400000) + 1;
     v.textContent = Math.round(booked * 100 / total) + '%';
     s.textContent = booked + ' of ' + total + ' nights booked';
