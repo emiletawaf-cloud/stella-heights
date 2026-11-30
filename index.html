@@ -335,9 +335,28 @@ main{padding:28px;max-width:1200px;margin:0 auto;}
     <h2 id="booking-modal-title">New Booking</h2>
     <div class="form-group"><label>Renter Name</label><input type="text" id="b-name" placeholder="Full name"/></div>
     <div class="form-group"><label>Phone</label><input type="text" id="b-phone" placeholder="+20 1xx xxx xxxx"/></div>
-    <div class="form-row">
+    <div class="form-group">
+      <label>Stay Type</label>
+      <div class="payer-toggle">
+        <button type="button" id="mode-dates" onclick="setStayMode('dates')" class="active-et">Specific dates</button>
+        <button type="button" id="mode-month" onclick="setStayMode('month')">Full month</button>
+      </div>
+    </div>
+    <div class="form-row" id="dates-fields">
       <div class="form-group"><label>Check-in</label><input type="date" id="b-checkin"/></div>
       <div class="form-group"><label>Check-out</label><input type="date" id="b-checkout"/></div>
+    </div>
+    <div id="month-fields" style="display:none">
+      <div class="form-row">
+        <div class="form-group"><label>Starting Month</label><input type="month" id="b-month" onchange="applyMonthMode()"/></div>
+        <div class="form-group"><label>Number of Months</label>
+          <select id="b-months" onchange="applyMonthMode()">
+            <option value="1">1 month</option><option value="2">2 months</option><option value="3">3 months</option>
+            <option value="4">4 months</option><option value="5">5 months</option><option value="6">6 months</option>
+          </select>
+        </div>
+      </div>
+      <div id="month-summary" style="font-size:12px;color:var(--muted);margin:-6px 0 14px"></div>
     </div>
     <div class="form-row">
       <div class="form-group"><label>Total Price (EGP)</label><input type="number" id="b-price" placeholder="0" min="0"/></div>
@@ -947,6 +966,35 @@ function renderProfit(c) {
 }
 
 // ══ BOOKING MODAL ══════════════════════════════════════
+function setStayMode(mode) {
+  document.getElementById('mode-dates').className = mode === 'dates' ? 'active-et' : '';
+  document.getElementById('mode-month').className = mode === 'month' ? 'active-et' : '';
+  document.getElementById('dates-fields').style.display = mode === 'dates' ? 'grid' : 'none';
+  document.getElementById('month-fields').style.display = mode === 'month' ? 'block' : 'none';
+  if (mode === 'month') {
+    const mi = document.getElementById('b-month');
+    if (!mi.value) {
+      const ci = document.getElementById('b-checkin').value;
+      mi.value = ci ? ci.slice(0, 7) : new Date().toISOString().slice(0, 7);
+    }
+    applyMonthMode();
+  }
+}
+
+function applyMonthMode() {
+  const m = document.getElementById('b-month').value; // yyyy-mm
+  if (!m) return;
+  const n = parseInt(document.getElementById('b-months').value) || 1;
+  const [y, mo] = m.split('-').map(Number);
+  const start = new Date(y, mo - 1, 1);
+  const end = new Date(y, mo - 1 + n, 1); // 1st of the month after the last rented month
+  const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  document.getElementById('b-checkin').value = iso(start);
+  document.getElementById('b-checkout').value = iso(end);
+  const nights = Math.round((end - start) / 86400000);
+  document.getElementById('month-summary').textContent = fmtDate(iso(start)) + ' → ' + fmtDate(iso(end)) + ' · ' + nights + ' nights';
+}
+
 function toggleDownpaymentField() {
   const status = document.getElementById('b-status').value;
   document.getElementById('b-downpayment-group').style.display = status === 'downpayment' ? 'block' : 'none';
@@ -963,6 +1011,9 @@ function openBookingModal(prefillDate = null) {
   document.getElementById('b-downpayment').value = '';
   document.getElementById('b-status').value = 'pending';
   document.getElementById('b-notes').value = '';
+  document.getElementById('b-month').value = '';
+  document.getElementById('b-months').value = '1';
+  setStayMode('dates');
   toggleDownpaymentField();
   document.getElementById('booking-modal').classList.add('open');
 }
@@ -979,6 +1030,9 @@ function editBooking(id) {
   document.getElementById('b-downpayment').value = b.downpayment || '';
   document.getElementById('b-status').value = b.status || 'pending';
   document.getElementById('b-notes').value = b.notes || '';
+  document.getElementById('b-month').value = '';
+  document.getElementById('b-months').value = '1';
+  setStayMode('dates');
   toggleDownpaymentField();
   closeModals();
   setTimeout(() => document.getElementById('booking-modal').classList.add('open'), 10);
